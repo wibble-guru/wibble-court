@@ -4,7 +4,7 @@ import { Backdrop } from '@/components/Backdrop';
 import { SceneBackground } from '@/components/SceneBackground';
 import { INSERTS, messageView } from '@/data/evidence';
 import { sceneTitle } from '@/data/scene-title';
-import { JUDGE_AT_PROMPT } from '@/data/characters';
+import { JUDGE_AT_PROMPT, portraitOf } from '@/data/characters';
 import { poseAt, poseSrcsIn } from '@/data/line-poses';
 import { nextScenes, upcomingBackgrounds } from '@/data/scene-bg';
 import { SCENES } from '@/data/scenes';
@@ -15,6 +15,7 @@ import { Notebook } from '@/features/notebook/Notebook';
 import { loadResultCopy } from '@/features/result/ResultScreen';
 import { isThoughtPrompt } from '@/features/thought/thought';
 import type { ThoughtRecord as ThoughtRecordComponent } from '@/features/thought/ThoughtRecord';
+import type { PeopleData } from '@/components/SceneBackground';
 import { cx } from '@/lib/cx';
 import { preloadBackground, preloadImage } from '@/lib/preload';
 import { useStory } from '@/store/story';
@@ -67,6 +68,11 @@ export function PlayScreen({ start, onEnd }: Props) {
     void import('@/features/thought/ThoughtRecord').then((m) =>
       setThoughtRecord(() => m.ThoughtRecord),
     );
+  }, []);
+  /** 배경 속 픽셀 인물 겹도 별도 청크 (#105, 본편 번들 50KB 한도) — 플레이 화면에 들어오면 바로 받는다 */
+  const [people, setPeople] = useState<PeopleData | null>(null);
+  useEffect(() => {
+    void import('@/data/scene-people').then((m) => setPeople(() => m));
   }, []);
 
   // 진행할 때마다 저장. 끝(엔딩 뒤 RESULT, 에필로그 뒤)도 저장해 두고 App 이 다음 화면을 정한다
@@ -126,6 +132,8 @@ export function PlayScreen({ start, onEnd }: Props) {
   const sceneId = cursor.at === 'end' ? null : cursor.sceneId;
   useEffect(() => {
     if (sceneId) upcomingBackgrounds(sceneId).forEach((id) => void preloadBackground(id));
+    // 배경 속 픽셀 인물 조각 (#105, 데이터는 별도 청크)
+    if (sceneId && people) people.preloadPeople(upcomingBackgrounds(sceneId));
     // 인물 포즈: 이 장면과 다음에 올 수 있는 장면에서 쓰는 포즈 그림만 (계획서 71)
     if (sceneId)
       [sceneId, ...nextScenes(sceneId)]
@@ -133,7 +141,7 @@ export function PlayScreen({ start, onEnd }: Props) {
         .forEach((src) => void preloadImage(src));
     // 결과 문구는 별도 청크 — 최후 변론(J100)부터 미리 받아 둔다
     if (sceneId === 'J100' || sceneId === 'J110') void loadResultCopy();
-  }, [sceneId]);
+  }, [sceneId, people]);
   const [backdrop, setBackdrop] = useState(() => backdropOf(start));
   const current = backdropOf(play);
   if (current && (current.bg !== backdrop?.bg || current.effect !== backdrop?.effect)) {
@@ -160,10 +168,17 @@ export function PlayScreen({ start, onEnd }: Props) {
 
   return (
     <main className="play-screen">
-      {backdrop && <Backdrop bg={backdrop.bg} effect={backdrop.effect} />}
+      {backdrop && (
+        <Backdrop
+          bg={backdrop.bg}
+          effect={backdrop.effect}
+          people={people}
+          hidden={line && !messengerFull ? (portraitOf(line.speaker)?.id ?? null) : null}
+        />
+      )}
       {/* 생각 기록 질문 동안 재판장 기록장(L-08)이 법정 위로 페이드. 이어지는 생각 기록 사이에는 깜빡이지 않는다 */}
       <div className={cx('scene-layer notebook-layer', thought && 'is-on')} aria-hidden="true">
-        <SceneBackground id="L-08_judge-notebook" />
+        <SceneBackground id="L-08_judge-notebook" people={people} />
       </div>
 
       {/* 메신저가 무대를 차지하는 동안 뒤 장면을 흐리게 (계획서 78) */}

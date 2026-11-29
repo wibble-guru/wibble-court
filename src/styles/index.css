@@ -46,10 +46,58 @@
   opacity: 1;
 }
 
+/*
+ * 배경 속 픽셀 인물 (data/scene-people, 계획서 105). 틀은 .scene-bg 의 cover 와 같은 크기·자리:
+ * 화면보다 넓은 쪽으로 그림 비율(--ar)을 맞춰 키우고, 남는 만큼을 중심(--fx, --fy) 비율로 옮긴다.
+ */
+.scene-people {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+
+.scene-people.is-loaded {
+  opacity: 1;
+}
+
+.scene-people-frame {
+  --w: max(100cqw, 100cqh * var(--ar));
+  --h: max(100cqh, 100cqw / var(--ar));
+  position: absolute;
+  left: calc((100cqw - var(--w)) * var(--fx));
+  top: calc((100cqh - var(--h)) * var(--fy));
+  width: var(--w);
+  height: var(--h);
+}
+
+.scene-people-frame[data-frame='portrait'] {
+  display: none;
+}
+
+.scene-person {
+  position: absolute;
+  transition: opacity 0.3s ease-out;
+}
+
+.scene-person.is-hidden {
+  opacity: 0;
+}
+
 /* 세로 화면: 세로 전용 그림이 있으면 그 그림의 중심을 쓴다 (data/assets.ts 의 PORTRAIT_MEDIA 와 같은 기준) */
 @media (max-aspect-ratio: 4/5) {
   .scene-bg {
     object-position: var(--focus-portrait, var(--focus, 50% 50%));
+  }
+  /* 세로 전용 그림이 있는 배경은 세로 그림의 픽셀 인물 틀로 바꾼다 */
+  .scene-people-frame[data-frame='portrait'] {
+    display: block;
+  }
+  .scene-people-frame[data-frame='landscape'] {
+    display: none;
   }
 }
 
