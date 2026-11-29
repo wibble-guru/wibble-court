@@ -32,11 +32,18 @@ function load({ src, srcset, sizes }: Source): Promise<void> {
   return request;
 }
 
-/** 세로 화면이고 세로 전용 그림이 있으면 화면의 <picture> 처럼 그 그림을 받는다 */
+/**
+ * 세로 화면이고 세로 전용 그림이 있으면 화면의 <picture> 처럼 그 그림을 받는다.
+ * 픽셀 인물 조각은 PlayScreen 이 따로 받는다 (별도 청크라서)
+ */
 export function preloadBackground(id: BgId): Promise<void> {
   const portrait = bgPortrait(id);
-  if (portrait && window.matchMedia(PORTRAIT_MEDIA).matches) return load({ src: portrait.src });
-  return load({ srcset: bgSrcSet(id), sizes: BG_SIZES });
+  const usePortrait = portrait !== null && window.matchMedia(PORTRAIT_MEDIA).matches;
+  const bg =
+    usePortrait && portrait
+      ? load({ src: portrait.src })
+      : load({ srcset: bgSrcSet(id), sizes: BG_SIZES });
+  return bg;
 }
 
 export function preloadImage(src: string): Promise<void> {
