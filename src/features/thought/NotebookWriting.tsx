@@ -1,4 +1,3 @@
-import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { PORTRAIT_MEDIA, bgFocus, bgPortrait } from '@/data/assets';
 
@@ -84,10 +83,20 @@ function layout() {
   };
 }
 
-/** 낱말마다 조금씩 다른 기울기·높이 (손으로 쓴 흔들림). 매번 같은 값이 나오게 번호로 정한다 */
-function wobble(n: number): string {
-  const r = (k: number) => (Math.sin(n * 12.9898 + k * 78.233) * 43758.5453) % 1;
-  return `translateY(${(r(1) * 0.05).toFixed(3)}em) rotate(${(r(2) * 1.4).toFixed(2)}deg)`;
+/** 매번 같은 값이 나오는 작은 흔들림 (-1 ~ 1). 줄 번호·자리로 정한다 */
+function jitter(n: number, k: number): number {
+  return (Math.sin(n * 12.9898 + k * 78.233) * 43758.5453) % 1;
+}
+
+/**
+ * 손으로 쫙 그은 잉크 줄 하나 (#123 사용자 요청: 글씨 대신 줄). 폭 w, 괘선 높이 y 근처에서 살짝 휘고 끝이 조금 올라간다.
+ * 줄마다 모양이 조금씩 다르다
+ */
+function strokePath(n: number, w: number, y: number, amp: number, pad: number): string {
+  const p = (k: number) => jitter(n, k) * amp;
+  // 둥근 끝이 상자 밖으로 나가 긋기 전에 점처럼 보이지 않게 양 끝을 펜 굵기만큼 안쪽에서
+  const x = (f: number) => (pad + (w - 2 * pad) * f).toFixed(1);
+  return `M${x(0)} ${(y + p(1)).toFixed(2)} C${x(0.3)} ${(y + p(2) * 1.6).toFixed(2)} ${x(0.65)} ${(y + p(3) * 1.6).toFixed(2)} ${x(1)} ${(y - amp * 0.8 + p(4)).toFixed(2)}`;
 }
 
 type Row = { words: string[]; width: number };
@@ -118,7 +127,8 @@ function wrap(lines: string[], font: number, max: number): Row[] {
 type Props = { lines: string[]; onDone: () => void };
 
 /**
- * 생각 기록을 공책에 적는 연출 (#109). 재판장 기록장(L-08) 그림의 펼친 공책 왼쪽 면에 고른 답을 줄마다 펜으로 쫙 긋듯 적는다 (#123).
+ * 생각 기록을 공책에 적는 연출 (#109). 재판장 기록장(L-08) 그림의 펼친 공책 왼쪽 면에 펜으로 줄을 쫙쫙 긋는다 (#123, 사용자 요청: 글씨 대신 줄).
+ * 줄 수·길이는 고른 답을 손글씨로 썼을 때의 줄과 같다 (실제 글자 폭으로 잰다). 글은 보조기기에만.
  * 글줄은 괘선에 맞추고(두 칸에 한 줄, 글자 바닥이 괘선 위), 공책 면 원근을 따르며 면 밖으로 나가지 않는다 (#123).
  * 다 적고 잠깐 머문 뒤 onDone. 화면을 누르거나 Enter·Space 면 바로. 움직임은 transform 만 (긋기 = 창과 글을 반대로 미는 것)
  */
@@ -202,30 +212,34 @@ export function NotebookWriting({ lines, onDone }: Props) {
           transform: pageMatrix(box.quad, box.W, box.H, ew, eh),
         }}
       >
-        {rows.map((row, n) => (
-          <span
-            key={n}
-            className="notebook-writing-line"
-            style={{ '--d': `${sweeps[n].d}ms`, '--t': `${sweeps[n].t}ms` }}
-          >
-            {/* 창(바깥)은 오른쪽으로, 글(안)은 그만큼 왼쪽으로 움직여 글은 제자리, 보이는 곳만 왼쪽부터 넓어진다 */}
-            <span className="notebook-writing-sweep">
-              <span className="notebook-writing-ink">
-                {row.words.map((word, w) => (
-                  <Fragment key={w}>
-                    {w > 0 && ' '}
-                    <span
-                      className="notebook-writing-word"
-                      style={{ transform: wobble(n * 31 + w) }}
-                    >
-                      {word}
-                    </span>
-                  </Fragment>
-                ))}
+        {rows.map((row, n) => {
+          // 글자가 있었다면 차지했을 폭만큼, 괘선 바로 위에 긋는다
+          const w = Math.max(rule * 4, row.width);
+          const y = lineBox - rule * 0.35;
+          const pen = Math.max(1.2, rule * 0.2);
+          return (
+            <span
+              key={n}
+              className="notebook-writing-line"
+              style={{ '--d': `${sweeps[n].d}ms`, '--t': `${sweeps[n].t}ms` }}
+            >
+              {/* 창(바깥)은 오른쪽으로, 줄(안)은 그만큼 왼쪽으로 움직여 줄은 제자리, 보이는 곳만 왼쪽부터 넓어진다 */}
+              <span className="notebook-writing-sweep">
+                <svg
+                  className="notebook-writing-ink"
+                  width={w}
+                  height={lineBox}
+                  viewBox={`0 0 ${w} ${lineBox}`}
+                  aria-hidden="true"
+                >
+                  <path d={strokePath(n, w, y, rule * 0.22, pen)} stroke-width={pen} />
+                </svg>
               </span>
             </span>
-          </span>
-        ))}
+          );
+        })}
+        {/* 화면에는 줄만 보이고, 고른 답 글은 보조기기에 */}
+        <span className="sr-only">{lines.join(' ')}</span>
       </span>
     </button>
   );

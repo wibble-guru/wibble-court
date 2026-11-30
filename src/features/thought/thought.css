@@ -383,15 +383,11 @@
 }
 
 .notebook-writing-ink {
-  display: inline-block;
-  /* 창과 글의 폭이 같아야 움직임이 맞는다 — 마지막 글자의 흔들림 여유는 글 안쪽 여백으로 */
-  padding: 0 0.25em 0 0.1em;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
   animation: sweep-ink var(--d) cubic-bezier(0.35, 0.6, 0.2, 1) var(--t) both;
-}
-
-.notebook-writing-word {
-  display: inline-block;
-  white-space: nowrap;
 }
 
 @keyframes sweep-window {
