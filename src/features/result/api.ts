@@ -46,21 +46,19 @@ export type ApiResult = {
 const prompts: Prompt[] = Object.values(SCENES).flatMap((scene) => scene?.prompts ?? []);
 
 /**
- * answers 키 = 대본의 질문 id. 한 질문에 선택 항목이 여럿이면(M65) 둘째부터 `질문id-항목번호` (M65 4번 → `M65-4`).
- * 판결(verdict)과 확신 슬라이더는 최상위 값으로 따로 보낸다. 답하지 않은 질문(분기로 건너뜀)은 뺀다
+ * answers 키 = 대본의 질문 id, 값 = 고른 선택지. 서버가 채점하는 질문(게임의 answers — Q1~Q9, QM, QG, QJ, Q10-3)만 보낸다.
+ * 생각 기록의 인상·남은 의문(Q0, M65, Q10-4)은 서버가 모르는 문항이라 보내면 400 이다 (#119).
+ * 판결과 확신 슬라이더는 최상위 값으로 따로 보낸다. 답하지 않은 질문(분기로 건너뜀)은 뺀다
  */
 export function buildRequest(story: StoryState): ApiRequest {
-  const values: Record<string, unknown> = { ...story.answers, ...story.judgment };
+  const values: Record<string, unknown> = story.answers;
   const answers: Record<string, string> = {};
   for (const prompt of prompts) {
-    let first = true;
-    prompt.fields.forEach((field, index) => {
-      if (field.kind !== 'choice' || field.target === 'verdict') return;
+    for (const field of prompt.fields) {
+      if (field.kind !== 'choice') continue;
       const value = values[field.target];
-      const key = first ? prompt.id : `${prompt.id}-${index + 1}`;
-      first = false;
-      if (typeof value === 'string') answers[key] = value;
-    });
+      if (typeof value === 'string') answers[prompt.id] = value;
+    }
   }
   const { judgment } = story;
   return {

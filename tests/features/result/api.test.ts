@@ -49,12 +49,15 @@ const response = {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('결과 API 요청', () => {
-  it('answers 는 질문 id 키, 판결·확신·playId 는 최상위', () => {
+  it('answers 는 서버가 채점하는 질문만 (질문 id 키), 판결·확신·playId 는 최상위', () => {
     const body = buildRequest(story);
     expect(body.answers).toEqual({
-      Q0: 'B', Q1: 'A', Q2: 'B', Q3: 'A', Q4: 'C', Q5: 'A', Q6: 'B', Q7: 'A', Q8: 'A', Q9: 'C',
-      M65: 'D', 'M65-4': 'G', QM: 'A', QG: 'B', QJ: 'C', 'Q10-3': 'D', 'Q10-4': 'A',
+      Q1: 'A', Q2: 'B', Q3: 'A', Q4: 'C', Q5: 'A', Q6: 'B', Q7: 'A', Q8: 'A', Q9: 'C',
+      QM: 'A', QG: 'B', QJ: 'C', 'Q10-3': 'D',
     }); // prettier-ignore
+    // 서버가 모르는 문항 (#119)
+    for (const id of ['Q0', 'M65', 'M65-4', 'Q10-4', 'Q10-1'])
+      expect(body.answers).not.toHaveProperty(id);
     expect(body).toMatchObject({
       verdict: 'NOT_GUILTY',
       confidenceStart: 40,
@@ -147,6 +150,11 @@ describe('결과 보기 데이터', () => {
     expect(view.details.picks[0].label).toBe('해당 없음');
     expect(view.details.note).toBe('안내');
     expect(view.details.facts.map((f) => f.value)).toEqual([40, 75, '무죄']);
+  });
+
+  it('단일 성향이면 둘째 성향 소개를 보이지 않는다', () => {
+    const single = parseResult({ ...response, blended: false })!;
+    expect(apiView(single, story, copy)).toMatchObject({ id: 'court-o', intro: ['서버 소개'] });
   });
 
   it('게임 안 계산: 지금 규칙의 결과 id·제목', () => {
