@@ -349,29 +349,36 @@
   background: transparent;
   cursor: pointer;
   outline: none;
+  /* 잉크가 종이의 조명·그늘을 그대로 받게 (밝은 곳은 진하게, 그늘진 곳은 더 어둡게) */
+  mix-blend-mode: multiply;
 }
 
+/* 괘선 사각형을 평평하게 편 글 덩어리. 크기·글자·행간·원근은 JS (NotebookWriting) */
 .notebook-writing-page {
   position: absolute;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.15em;
+  box-sizing: border-box;
+  display: block;
+  overflow: hidden;
   transform-origin: 0 0;
-  color: var(--night);
+  color: #1b2038;
   font-family: 'wibble-pen', var(--font-sans, sans-serif);
-  line-height: 1.25;
   text-align: left;
   word-break: keep-all;
-  opacity: 0.86;
+  opacity: 0.92;
+}
+
+.notebook-writing-line {
+  display: block;
 }
 
 .notebook-writing-word {
+  display: inline-block;
   white-space: nowrap;
 }
 
+/* 펜이 지나가듯 한 글자씩 금방 나타난다 */
 .notebook-writing-word > span {
-  animation: ink-in 0.18s ease-out both;
+  animation: ink-in 0.08s linear both;
 }
 
 @keyframes ink-in {
