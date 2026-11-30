@@ -371,19 +371,38 @@
   display: block;
 }
 
+/*
+ * 한 줄을 펜으로 쫙 긋기: 창(sweep)은 왼쪽 밖에서 제자리로, 글(ink)은 같은 만큼 반대로 움직여 화면에선 멈춰 있다.
+ * 결과로 보이는 곳만 왼쪽부터 오른쪽으로 빠르게 넓어진다. 길이·시작은 --d·--t (NotebookWriting)
+ */
+.notebook-writing-sweep {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  animation: sweep-window var(--d) cubic-bezier(0.35, 0.6, 0.2, 1) var(--t) both;
+}
+
+.notebook-writing-ink {
+  display: inline-block;
+  /* 창과 글의 폭이 같아야 움직임이 맞는다 — 마지막 글자의 흔들림 여유는 글 안쪽 여백으로 */
+  padding: 0 0.25em 0 0.1em;
+  animation: sweep-ink var(--d) cubic-bezier(0.35, 0.6, 0.2, 1) var(--t) both;
+}
+
 .notebook-writing-word {
   display: inline-block;
   white-space: nowrap;
 }
 
-/* 펜이 지나가듯 한 글자씩 금방 나타난다 */
-.notebook-writing-word > span {
-  animation: ink-in 0.08s linear both;
+@keyframes sweep-window {
+  from {
+    transform: translateX(-100%);
+  }
 }
 
-@keyframes ink-in {
+@keyframes sweep-ink {
   from {
-    opacity: 0;
+    transform: translateX(100%);
   }
 }
 
@@ -391,7 +410,8 @@
   .sheet.is-written {
     transition: none;
   }
-  .notebook-writing-word > span {
+  .notebook-writing-sweep,
+  .notebook-writing-ink {
     animation: none;
   }
 }

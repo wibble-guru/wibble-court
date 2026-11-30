@@ -36,9 +36,10 @@ const GLYPH_HEIGHT = 0.61;
 /** 왼쪽·오른쪽 여백 (공책 면 폭 대비) */
 const MARGIN_X = 0.05;
 
-/** 펜 속도: 한 글자 간격·최대 전체 시간, 종이가 사라진 뒤 쓰기 시작, 다 쓴 뒤 머무는 시간 (ms) */
-const STEP_MAX = 70;
-const WRITE_MAX = 1600;
+/** 펜 속도: 한 줄을 긋는 시간(짧은 줄 ~ 꽉 찬 줄), 줄 사이 쉼, 종이가 사라진 뒤 시작, 다 쓴 뒤 머무는 시간 (ms) */
+const SWEEP_MIN = 140;
+const SWEEP_FULL = 300;
+const GAP = 70;
 const START = 250;
 const HOLD = 700;
 
@@ -89,22 +90,37 @@ function wobble(n: number): string {
   return `translateY(${(r(1) * 0.05).toFixed(3)}em) rotate(${(r(2) * 1.4).toFixed(2)}deg)`;
 }
 
-/** 띄어쓰기로 나눈 낱말과 줄 안에서의 시작 글자 번호 (낱말 안에서는 줄을 바꾸지 않게 묶는다) */
-function words(line: string) {
-  let at = 0;
-  return line.split(' ').map((word) => {
-    const item = { word, at };
-    at += word.length + 1;
-    return item;
-  });
+type Row = { words: string[]; width: number };
+
+/** 글을 실제 글자 폭으로 재어 줄을 나눈다 (줄마다 한 번에 긋기 위해 화면 줄을 직접 정한다). 낱말 안에서는 줄을 바꾸지 않는다 */
+function wrap(lines: string[], font: number, max: number): Row[] {
+  const ctx = document.createElement('canvas').getContext('2d');
+  const measure = (t: string) => {
+    if (!ctx) return t.length * font * 0.95;
+    ctx.font = `${font}px ${FONT}, sans-serif`;
+    return ctx.measureText(t).width;
+  };
+  const rows: Row[] = [];
+  for (const line of lines) {
+    let row: string[] = [];
+    for (const word of line.split(' ')) {
+      const next = [...row, word];
+      if (row.length && measure(next.join(' ')) > max) {
+        rows.push({ words: row, width: measure(row.join(' ')) });
+        row = [word];
+      } else row = next;
+    }
+    rows.push({ words: row, width: measure(row.join(' ')) });
+  }
+  return rows;
 }
 
 type Props = { lines: string[]; onDone: () => void };
 
 /**
- * 생각 기록을 공책에 적는 연출 (#109). 재판장 기록장(L-08) 그림의 펼친 공책 왼쪽 면에 고른 답이 손글씨로 한 자씩 적힌다.
+ * 생각 기록을 공책에 적는 연출 (#109). 재판장 기록장(L-08) 그림의 펼친 공책 왼쪽 면에 고른 답을 줄마다 펜으로 쫙 긋듯 적는다 (#123).
  * 글줄은 괘선에 맞추고(두 칸에 한 줄, 글자 바닥이 괘선 위), 공책 면 원근을 따르며 면 밖으로 나가지 않는다 (#123).
- * 다 적고 잠깐 머문 뒤 onDone. 화면을 누르거나 Enter·Space 면 바로. 움직임은 opacity 만 (기울기·흔들림은 고정 transform)
+ * 다 적고 잠깐 머문 뒤 onDone. 화면을 누르거나 Enter·Space 면 바로. 움직임은 transform 만 (긋기 = 창과 글을 반대로 미는 것)
  */
 export function NotebookWriting({ lines, onDone }: Props) {
   const [box, setBox] = useState(layout);
@@ -116,21 +132,7 @@ export function NotebookWriting({ lines, onDone }: Props) {
     onDone();
   };
 
-  const count = lines.reduce((n, l) => n + l.length, 0);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const step = reduced ? 0 : Math.min(STEP_MAX, WRITE_MAX / Math.max(count, 1));
-  const start = reduced ? 0 : START;
-
-  useEffect(() => {
-    const onResize = () => setBox(layout());
-    window.addEventListener('resize', onResize);
-    buttonRef.current?.focus({ preventScroll: true });
-    const timer = setTimeout(finish, start + count * step + HOLD + (reduced ? 300 : 120));
-    return () => {
-      window.removeEventListener('resize', onResize);
-      clearTimeout(timer);
-    };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 글 덩어리 = 괘선 사각형을 평평하게 편 것 (공책 면의 평균 폭·높이). 한 칸 = 괘선 간격
   const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = box.quad;
@@ -142,15 +144,37 @@ export function NotebookWriting({ lines, onDone }: Props) {
   // 글자 몸통이 두 칸의 약 3/4. 글이 길어 줄이 모자라면 (괘선은 그대로 두고) 글자만 줄인다
   const maxLines = Math.floor(RULES / RULES_PER_LINE) - 1;
   let font = (lineBox * 0.75) / GLYPH_HEIGHT;
-  const linesAt = (f: number) =>
-    lines.reduce((n, l) => n + Math.max(1, Math.ceil((l.length * f * 0.95) / width)), 0);
-  while (font > rule && linesAt(font) > maxLines) font *= 0.92;
+  let rows = wrap(lines, font, width);
+  while (font > rule && rows.length > maxLines) {
+    font *= 0.92;
+    rows = wrap(lines, font, width);
+  }
   // 기준선을 줄 상자 바닥(괘선)에: 줄 상자 안 기준선 = 반 행간 + ascent
   const baseline = (lineBox - (FONT_ASCENT + FONT_DESCENT) * font) / 2 + FONT_ASCENT * font;
   const shift = lineBox - baseline;
 
-  // 글자마다 몇 번째로 적히는지 (줄을 넘어 이어진다)
-  const starts = lines.map((_, n) => lines.slice(0, n).reduce((sum, l) => sum + l.length, 0));
+  // 줄마다 펜을 한 번에 긋는다: 긴 줄일수록 조금 더 오래, 줄 사이엔 잠깐 쉰다
+  const durations = rows.map((row) =>
+    reduced ? 0 : SWEEP_MIN + (SWEEP_FULL - SWEEP_MIN) * Math.min(1, row.width / width),
+  );
+  const begin = reduced ? 0 : START;
+  const sweeps = durations.map((d, n) => ({
+    d,
+    t: begin + durations.slice(0, n).reduce((sum, x) => sum + x + GAP, 0),
+  }));
+  const total = begin + durations.reduce((sum, x) => sum + x + GAP, 0);
+
+  useEffect(() => {
+    const onResize = () => setBox(layout());
+    window.addEventListener('resize', onResize);
+    buttonRef.current?.focus({ preventScroll: true });
+    const timer = setTimeout(finish, total + HOLD + (reduced ? 300 : 0));
+    return () => {
+      window.removeEventListener('resize', onResize);
+      clearTimeout(timer);
+    };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <button
       ref={buttonRef}
@@ -178,25 +202,28 @@ export function NotebookWriting({ lines, onDone }: Props) {
           transform: pageMatrix(box.quad, box.W, box.H, ew, eh),
         }}
       >
-        {lines.map((line, n) => (
-          <span key={n} className="notebook-writing-line">
-            {words(line).map(({ word, at }) => (
-              <Fragment key={at}>
-                <span
-                  className="notebook-writing-word"
-                  style={{ transform: wobble(starts[n] + at) }}
-                >
-                  {[...word].map((ch, c) => (
+        {rows.map((row, n) => (
+          <span
+            key={n}
+            className="notebook-writing-line"
+            style={{ '--d': `${sweeps[n].d}ms`, '--t': `${sweeps[n].t}ms` }}
+          >
+            {/* 창(바깥)은 오른쪽으로, 글(안)은 그만큼 왼쪽으로 움직여 글은 제자리, 보이는 곳만 왼쪽부터 넓어진다 */}
+            <span className="notebook-writing-sweep">
+              <span className="notebook-writing-ink">
+                {row.words.map((word, w) => (
+                  <Fragment key={w}>
+                    {w > 0 && ' '}
                     <span
-                      key={c}
-                      style={{ animationDelay: `${start + (starts[n] + at + c) * step}ms` }}
+                      className="notebook-writing-word"
+                      style={{ transform: wobble(n * 31 + w) }}
                     >
-                      {ch}
+                      {word}
                     </span>
-                  ))}
-                </span>{' '}
-              </Fragment>
-            ))}
+                  </Fragment>
+                ))}
+              </span>
+            </span>
           </span>
         ))}
       </span>
