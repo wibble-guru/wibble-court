@@ -135,6 +135,15 @@ export function peopleFrames(bg: BgId): PeopleFrame[] {
   return frames;
 }
 
+/** 에필로그 기록 카드 사진(16:9, 그림과 같은 비율)에 얹을 가로 그림 조각. 자리 % 를 그대로 쓴다 */
+export function cardPeople(bg: BgId): PeopleFrame['people'] {
+  return peopleOf(bg, false).map(({ who, box: [x, y, w, h] }) => ({
+    who,
+    src: personSrc(bg, who, false),
+    style: { left: `${x}%`, top: `${y}%`, width: `${w}%`, height: `${h}%` },
+  }));
+}
+
 /** 다음에 올 배경들의 조각 그림을 미리 받는다 (PlayScreen). 화면 방향은 지금 기준 */
 export function preloadPeople(bgs: BgId[]): void {
   const vertical = window.matchMedia(PORTRAIT_MEDIA).matches;

@@ -1,4 +1,5 @@
 import type { Ref } from 'preact';
+import type { PeopleData } from '@/components/SceneBackground';
 import { bgSrcSet, type BgId } from '@/data/assets';
 import { SCENES } from '@/data/scenes';
 import type { Line } from '@/engine/types';
@@ -25,13 +26,15 @@ type Props = {
   onPress: () => void;
   pressLabel: string;
   buttonRef?: Ref<HTMLButtonElement>;
+  /** 픽셀 인물 데이터 (별도 청크). 배경 그림에서 사람을 뺐으니(#105) 카드 사진에도 얹는다 */
+  people?: PeopleData | null;
 };
 
 /**
  * EPILOGUE (판결 당시의 미해결 기록). 대화창 대신 기록 카드가 한 장씩 → 내레이션 → 마지막 화면 두 줄.
  * 문장은 EPILOGUE 장면 데이터 그대로. 누르면(클릭·Enter·Space — PlayScreen) 다음.
  */
-export function Epilogue({ lines, index, onPress, pressLabel, buttonRef }: Props) {
+export function Epilogue({ lines, index, onPress, pressLabel, buttonRef, people = null }: Props) {
   const line = lines[index];
   if (!line) return null;
   const bg = CARD_BG[line.speaker];
@@ -45,6 +48,16 @@ export function Epilogue({ lines, index, onPress, pressLabel, buttonRef }: Props
         <span key={line.speaker} className="epilogue-card">
           <span className="epilogue-photo">
             <img srcSet={bgSrcSet(bg)} sizes="min(560px, 90vw)" alt="" draggable={false} />
+            {people?.cardPeople(bg).map(({ who, src, style }) => (
+              <img
+                key={who}
+                className="epilogue-person"
+                src={src}
+                style={style}
+                alt=""
+                draggable={false}
+              />
+            ))}
             <span className="epilogue-scan" />
           </span>
           <span className="epilogue-label">{line.speaker}</span>

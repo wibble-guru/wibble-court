@@ -240,6 +240,7 @@ export function PlayScreen({ start, onEnd }: Props) {
           onPress={press}
           pressLabel={UI_COPY.nextLine}
           buttonRef={panelRef}
+          people={people}
         />
       ) : (
         <>
