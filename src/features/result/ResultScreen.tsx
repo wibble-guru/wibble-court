@@ -88,7 +88,7 @@ export function ResultScreen({ analysis, answers, judgment, actions }: Props) {
         </h1>
 
         {insufficient ? (
-          <p className="result-lead">{RESULT_COPY.similar}</p>
+          <p className="result-lead">{RESULT_COPY.insufficientDetail}</p>
         ) : (
           <>
             {blend ? (
@@ -103,7 +103,15 @@ export function ResultScreen({ analysis, answers, judgment, actions }: Props) {
 
             <section>
               <h2>{h.thinking}</h2>
-              <p>{main.thinking}</p>
+              {blend ? (
+                <div className="result-thinking">
+                  {blend.thinking.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
+              ) : (
+                <p>{main.thinking}</p>
+              )}
             </section>
             <section>
               <h2>{h.persuasion}</h2>
@@ -113,11 +121,11 @@ export function ResultScreen({ analysis, answers, judgment, actions }: Props) {
             </section>
             <section>
               <h2>{h.strength}</h2>
-              <p>{main.strength}</p>
+              <p>{blend?.strength ?? main.strength}</p>
             </section>
             <section>
               <h2>{h.caution}</h2>
-              <p>{main.caution}</p>
+              <p>{blend?.caution ?? main.caution}</p>
             </section>
             {reasonLabel && (
               <p className="result-reason">
@@ -128,7 +136,7 @@ export function ResultScreen({ analysis, answers, judgment, actions }: Props) {
             )}
             <section>
               <h2>{h.oneLine}</h2>
-              <p className="result-one">{main.oneLine}</p>
+              <p className="result-one">{blend?.oneLine ?? main.oneLine}</p>
             </section>
           </>
         )}
