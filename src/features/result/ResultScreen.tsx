@@ -27,6 +27,8 @@ type Props = {
 /**
  * RESULT (대본 5부). 법정 배경이 사라진 자리에 질문 → 내레이션 → 결과 카드(5.7 템플릿 순서).
  * 판결·사건 이름·퍼센트는 메인에 없다 (5.3). 확신 변화는 ±20 이상일 때 한 줄만 (5.6).
+ * 가독성(#113): 결과 제목이 첫 시선, "한 문장으로"는 제목 바로 아래로 올린다 (사용자 결정 — 5.7 순서에서 이것만 바뀜).
+ * 강점·유의는 PC 에서 나란히 (result-pair).
  */
 export function ResultScreen({ analysis, answers, judgment, actions }: Props) {
   const [copy, setCopy] = useState<Copy | null>(null);
@@ -91,6 +93,10 @@ export function ResultScreen({ analysis, answers, judgment, actions }: Props) {
           <p className="result-lead">{RESULT_COPY.insufficientDetail}</p>
         ) : (
           <>
+            <section className="result-summary">
+              <h2>{h.oneLine}</h2>
+              <p className="result-one">{blend?.oneLine ?? main.oneLine}</p>
+            </section>
             {blend ? (
               <>
                 <p className="result-lead">{blend.first}</p>
@@ -119,14 +125,16 @@ export function ResultScreen({ analysis, answers, judgment, actions }: Props) {
                 <Emphasis text={blend?.persuasion ?? main.persuasion} />
               </p>
             </section>
-            <section>
-              <h2>{h.strength}</h2>
-              <p>{blend?.strength ?? main.strength}</p>
-            </section>
-            <section>
-              <h2>{h.caution}</h2>
-              <p>{blend?.caution ?? main.caution}</p>
-            </section>
+            <div className="result-pair">
+              <section>
+                <h2>{h.strength}</h2>
+                <p>{blend?.strength ?? main.strength}</p>
+              </section>
+              <section>
+                <h2>{h.caution}</h2>
+                <p>{blend?.caution ?? main.caution}</p>
+              </section>
+            </div>
             {reasonLabel && (
               <p className="result-reason">
                 {copy.DETAILS_COPY.finalReason[0]}
@@ -134,10 +142,6 @@ export function ResultScreen({ analysis, answers, judgment, actions }: Props) {
                 {copy.DETAILS_COPY.finalReason[1]}
               </p>
             )}
-            <section>
-              <h2>{h.oneLine}</h2>
-              <p className="result-one">{blend?.oneLine ?? main.oneLine}</p>
-            </section>
           </>
         )}
 
