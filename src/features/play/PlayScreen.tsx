@@ -4,7 +4,7 @@ import { Backdrop } from '@/components/Backdrop';
 import { SceneBackground } from '@/components/SceneBackground';
 import { INSERTS, messageView } from '@/data/evidence';
 import { sceneTitle } from '@/data/scene-title';
-import { JUDGE_AT_PROMPT, portraitOf } from '@/data/characters';
+import { JUDGE_AT_PROMPT } from '@/data/characters';
 import { poseAt, poseSrcsIn } from '@/data/line-poses';
 import { nextScenes, upcomingBackgrounds } from '@/data/scene-bg';
 import { SCENES } from '@/data/scenes';
@@ -168,14 +168,7 @@ export function PlayScreen({ start, onEnd }: Props) {
 
   return (
     <main className="play-screen">
-      {backdrop && (
-        <Backdrop
-          bg={backdrop.bg}
-          effect={backdrop.effect}
-          people={people}
-          hidden={line && !messengerFull ? (portraitOf(line.speaker)?.id ?? null) : null}
-        />
-      )}
+      {backdrop && <Backdrop bg={backdrop.bg} effect={backdrop.effect} people={people} />}
       {/* 생각 기록 질문 동안 재판장 기록장(L-08)이 법정 위로 페이드. 이어지는 생각 기록 사이에는 깜빡이지 않는다 */}
       <div className={cx('scene-layer notebook-layer', thought && 'is-on')} aria-hidden="true">
         <SceneBackground id="L-08_judge-notebook" people={people} />

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { cx } from '@/lib/cx';
 import { BG_SIZES, PORTRAIT_MEDIA, bgFocus, bgPortrait, bgSrcSet, type BgId } from '@/data/assets';
-import type { CharacterId } from '@/data/characters';
 import type * as ScenePeopleData from '@/data/scene-people';
 
 /** 배경 속 픽셀 인물 데이터 (별도 청크 — PlayScreen 이 불러와 넘긴다. 본편 번들 50KB 한도) */
@@ -12,8 +11,6 @@ type Props = {
   onReady?: () => void;
   /** 픽셀 인물 데이터. 없으면 배경 그림만 (타이틀·진실 공개) */
   people?: PeopleData | null;
-  /** 숨길 픽셀 인물 (지금 말하는 사람 — 큰 인물 그림과 겹치지 않게) */
-  hidden?: CharacterId | null;
 };
 
 /**
@@ -22,11 +19,11 @@ type Props = {
  * 세로 전용 그림이 있는 배경은 세로 화면에서 그 그림으로 바꾼다 (<picture> + media).
  * 해상도는 srcset + sizes 로 브라우저가 고른다 — lib/preload 도 같은 값을 써서 미리 받은 파일을 그대로 쓴다.
  *
- * 픽셀 인물(#105)은 그림 위에 조각으로 얹고, 지금 말하는 사람(hidden)의 조각만 opacity 로 숨긴다.
+ * 픽셀 인물(#105)은 사람 뺀 그림 위에 조각으로 얹는다. 말하는 사람도 숨기지 않는다 (자리가 비면 어색하다).
  * 틀은 그림과 같은 비율·같은 중심으로 늘어난다(index.css .scene-people-frame). 가로·세로 그림의 틀을 둘 다 두고
  * CSS 미디어 쿼리로 하나만 보인다 — 안 보이는 쪽 조각은 loading="lazy" 라 받지 않는다.
  */
-export function SceneBackground({ id, onReady, people = null, hidden = null }: Props) {
+export function SceneBackground({ id, onReady, people = null }: Props) {
   const ref = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
   const portrait = bgPortrait(id);
@@ -71,7 +68,7 @@ export function SceneBackground({ id, onReady, people = null, hidden = null }: P
               {frame.people.map(({ who, src, style }) => (
                 <img
                   key={who}
-                  className={cx('scene-person', who === hidden && 'is-hidden')}
+                  className="scene-person"
                   src={src}
                   style={style}
                   alt=""
