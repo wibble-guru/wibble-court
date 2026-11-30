@@ -77,7 +77,9 @@ export function analyze(answers: Partial<Answers>): Analysis {
 }
 
 /** 결과 id (사용자 승인 형식). 복합은 O → L → C → P 순서로 고정 */
-export function resultId(a: Analysis): string {
+export function resultId(
+  a: Pick<Analysis, 'status' | 'primary' | 'secondary' | 'blended'>,
+): string {
   if (a.status === 'INSUFFICIENT') return 'court-mixed';
   if (!a.blended) return `court-${a.primary.toLowerCase()}`;
   const pair = [a.primary, a.secondary].sort((x, y) => AXES.indexOf(x) - AXES.indexOf(y));
