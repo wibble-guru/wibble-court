@@ -134,6 +134,8 @@ export type StoryState = {
   /** 얻은 증거 (얻은 순서) */
   acquired: EvidenceId[];
   flags: { result_completed: boolean; epilogue_completed: boolean };
+  /** 이번 판의 id (#117, 결과 API 의 playId). 새로 시작할 때 만든다. 예전 저장에는 없을 수 있다 */
+  playId?: string;
 };
 
 /** 조건·질문이 가리킬 수 있는 상태 값 */
