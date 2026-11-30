@@ -12,7 +12,7 @@ import { EvidenceBar } from '@/features/evidence/EvidenceBar';
 import { Messenger } from '@/features/evidence/Messenger';
 import { Epilogue } from '@/features/epilogue/Epilogue';
 import { Notebook } from '@/features/notebook/Notebook';
-import { loadResultCopy } from '@/features/result/ResultScreen';
+import { loadResult } from '@/features/result/load';
 import { isThoughtPrompt } from '@/features/thought/thought';
 import type { ThoughtRecord as ThoughtRecordComponent } from '@/features/thought/ThoughtRecord';
 import type { PeopleData } from '@/components/SceneBackground';
@@ -140,7 +140,7 @@ export function PlayScreen({ start, onEnd }: Props) {
         .flatMap(poseSrcsIn)
         .forEach((src) => void preloadImage(src));
     // 결과 문구는 별도 청크 — 최후 변론(J100)부터 미리 받아 둔다
-    if (sceneId === 'J100' || sceneId === 'J110') void loadResultCopy();
+    if (sceneId === 'J100' || sceneId === 'J110') void loadResult();
   }, [sceneId, people]);
   const [backdrop, setBackdrop] = useState(() => backdropOf(start));
   const current = backdropOf(play);
