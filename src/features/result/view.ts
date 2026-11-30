@@ -190,7 +190,8 @@ export function apiView(result: ApiResult, story: StoryState, copy: Copy): Resul
     insufficient: result.status === 'INSUFFICIENT',
     title: report.title,
     summary: report.summary,
-    intro: [report.introduction, report.secondaryDescription].filter(Boolean),
+    // 서버는 단일 성향에도 둘째 성향 소개를 보낸다 — 화면은 게임 안 계산처럼 복합일 때만 (#119)
+    intro: [report.introduction, result.blended ? report.secondaryDescription : ''].filter(Boolean),
     thinking: report.thinkingStyle ? [report.thinkingStyle] : [],
     persuasion: report.persuasion,
     strength: report.strengths,
