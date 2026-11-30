@@ -329,3 +329,62 @@
     animation: none;
   }
 }
+
+/*
+ * 공책에 적기 (#109, NotebookWriting): 기록하면 종이가 사라지고 배경 공책 왼쪽 면에 손글씨가 한 자씩.
+ * 글 덩어리는 공책 면 기울기에 맞춘 고정 matrix3d (JS 계산). 움직임은 글자 opacity 만
+ */
+.sheet.is-written {
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+
+.notebook-writing {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+
+.notebook-writing-page {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15em;
+  transform-origin: 0 0;
+  color: var(--night);
+  font-family: 'wibble-pen', var(--font-sans, sans-serif);
+  line-height: 1.25;
+  text-align: left;
+  word-break: keep-all;
+  opacity: 0.86;
+}
+
+.notebook-writing-word {
+  white-space: nowrap;
+}
+
+.notebook-writing-word > span {
+  animation: ink-in 0.18s ease-out both;
+}
+
+@keyframes ink-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet.is-written {
+    transition: none;
+  }
+  .notebook-writing-word > span {
+    animation: none;
+  }
+}
