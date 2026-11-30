@@ -2,8 +2,8 @@ import { PORTRAIT_MEDIA, bgFocus, bgPortrait, type BgId } from './assets';
 import type { CharacterId } from './characters';
 
 /**
- * 배경 속 픽셀 인물 (계획서 105). 배경 그림에서 사람을 빼고 조각 그림으로 따로 얹어,
- * 지금 말하는 사람의 픽셀 인물만 숨긴다 — 큰 인물 그림과 같은 사람이 두 번 보이지 않게.
+ * 배경 속 픽셀 인물 (계획서 105). 배경 그림에서 사람을 빼고 조각 그림으로 따로 얹는다.
+ * 검사석 시점 증거 장면(E-*)은 법정(L-01)과 같게 변호인이 왼쪽, 오지안이 오른쪽.
  * box = 조각 그림의 자리, 배경 그림 크기 대비 % [왼쪽, 위, 폭, 높이].
  */
 export type PersonSprite = { who: CharacterId; box: [number, number, number, number] };
@@ -57,26 +57,26 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   'E-02_statements': {
     landscape: [
       { who: 'han-yura', box: [33.49, 5.84, 7.78, 19.66] },
-      { who: 'defendant', box: [49.94, 9.56, 6.28, 16.47] },
-      { who: 'defense', box: [56.52, 9.03, 6.28, 17] },
+      { who: 'defendant', box: [56.52, 9.56, 6.28, 16.47] },
+      { who: 'defense', box: [49.94, 9.03, 6.28, 17.0] },
     ],
   },
   'E-05_sealed-statement': {
     landscape: [
-      { who: 'defendant', box: [49.94, 9.56, 5.08, 10.84] },
-      { who: 'defense', box: [55.02, 9.35, 5.68, 11.05] },
+      { who: 'defendant', box: [55.62, 9.56, 5.08, 10.84] },
+      { who: 'defense', box: [49.94, 9.35, 5.68, 11.05] },
     ],
   },
   'E-06_printed-capture': {
     landscape: [
-      { who: 'defendant', box: [49.04, 12.22, 5.68, 12.75] },
-      { who: 'defense', box: [56.52, 11.69, 5.98, 13.28] },
+      { who: 'defendant', box: [56.82, 12.22, 5.68, 12.75] },
+      { who: 'defense', box: [49.04, 11.69, 5.98, 13.28] },
     ],
   },
   'E-14_investigation-docs': {
     landscape: [
-      { who: 'defendant', box: [49.52, 12.22, 6.7, 13.28] },
-      { who: 'defense', box: [56.7, 12.22, 5.8, 13.28] },
+      { who: 'defendant', box: [55.8, 12.22, 6.7, 13.28] },
+      { who: 'defense', box: [49.52, 12.22, 5.8, 13.28] },
     ],
   },
 };
