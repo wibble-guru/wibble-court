@@ -22,9 +22,12 @@
   cursor: pointer;
 }
 
+/*
+ * 화면 전체가 한 버튼이라 초점 테두리가 화면 둘레를 감싼다 (#124). 대사마다 초점을 옮겨서 키보드를 쓴 뒤엔 늘 보인다.
+ * 초점은 그대로 두고(Enter·Space 로 넘김) 테두리만 그리지 않는다 — 누르면 넘어가는 곳이 화면 전체라 따로 표시할 자리가 없다
+ */
 .epilogue:focus-visible {
-  outline: 2px solid var(--gold-bright);
-  outline-offset: -6px;
+  outline: none;
 }
 
 .epilogue-title {
