@@ -1,9 +1,8 @@
 import { useCallback, useRef, useState } from 'preact/hooks';
 import { FIRST_SCENE_BG } from '@/data/assets';
-import { analyze, resultId } from '@/engine/score';
 import type { StoryState } from '@/engine/types';
 import { PlayScreen } from '@/features/play/PlayScreen';
-import { loadResultCopy, ResultScreen } from '@/features/result/ResultScreen';
+import { loadResult, type ResultChunk } from '@/features/result/load';
 import { loadTruth, truthUnlocked, type Truth } from '@/features/truth/load';
 import { backdropOf, resumePlay, startPlay, type Play } from '@/features/play/runner';
 import type { StartMode } from '@/features/title/TitleActions';
@@ -13,6 +12,13 @@ import { delay, prefersReducedMotion } from '@/lib/motion';
 import { preloadBackground } from '@/lib/preload';
 import { useStory } from '@/store/story';
 import { game } from '@/wibble';
+
+/** 받아 둔 결과 화면 청크 (#115). 결과 화면으로 넘어가기 전에 loadResult 로 채운다 */
+let result: ResultChunk | null = null;
+const withResult = () =>
+  loadResult().then((chunk) => {
+    result = chunk;
+  });
 
 /** 암전 시간 (index.css 의 .curtain transition 과 같게) */
 const CURTAIN_MS = 600;
@@ -64,7 +70,7 @@ export function App() {
     if (mode === 'continue' && save?.cursor.at === 'end') {
       // 결과 화면 / 진실 공개 선택에서 닫았으면 거기부터
       if (save.cursor.next === 'RESULT') {
-        void transition({ kind: 'result', story: save.story }, loadResultCopy());
+        void transition({ kind: 'result', story: save.story }, withResult());
         return;
       }
       if (save.cursor.next === 'TRUTH-GATE' && truthUnlocked(save.story)) {
@@ -85,7 +91,7 @@ export function App() {
   const openTruth = useCallback(
     async (story: StoryState, skipGate = false) => {
       if (!truthUnlocked(story)) {
-        void transition({ kind: 'result', story }, loadResultCopy());
+        void transition({ kind: 'result', story }, withResult());
         return;
       }
       const truth = await loadTruth();
@@ -100,9 +106,11 @@ export function App() {
    */
   const finish = useCallback(
     async (story: StoryState, then: 'result' | 'title', truthSeen: boolean) => {
-      const [{ resultContent }, truth] = await Promise.all([loadResultCopy(), loadTruth()]);
-      const analysis = analyze(story.answers);
-      const sent = game.sendResult(resultId(analysis), resultContent(analysis));
+      const [chunk, truth] = await Promise.all([loadResult(), loadTruth()]);
+      result = chunk;
+      const { resultContent } = await chunk.loadResultCopy();
+      const analysis = chunk.analyze(story.answers);
+      const sent = game.sendResult(chunk.resultId(analysis), resultContent(analysis));
       useStory.getState().clearStory();
       if (sent) return;
       void transition(
@@ -120,7 +128,7 @@ export function App() {
       if (play.cursor.next === 'RESULT') {
         const story = { ...play.story, flags: { ...play.story.flags, result_completed: true } };
         saveEnd('RESULT', story);
-        void transition({ kind: 'result', story }, loadResultCopy());
+        void transition({ kind: 'result', story }, withResult());
       } else {
         // 에필로그 끝 → 진실 공개 선택 (TRUTH-GATE)
         const story = { ...play.story, flags: { ...play.story.flags, epilogue_completed: true } };
@@ -150,9 +158,9 @@ export function App() {
     <>
       {screen.kind === 'title' && <TitleScreen onStart={start} leaving={curtain} />}
       {screen.kind === 'play' && <PlayScreen start={screen.start} onEnd={end} />}
-      {screen.kind === 'result' && (
-        <ResultScreen
-          analysis={analyze(screen.story.answers)}
+      {screen.kind === 'result' && result && (
+        <result.ResultScreen
+          analysis={result.analyze(screen.story.answers)}
           answers={screen.story.answers}
           judgment={screen.story.judgment}
           actions={resultActions(screen)}
