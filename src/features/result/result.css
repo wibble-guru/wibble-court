@@ -87,6 +87,10 @@
   border-top: 1px solid var(--ui-brass);
 }
 
+.result-thinking > p + p {
+  margin-top: var(--space-2);
+}
+
 .result-card h2 {
   margin: 0;
   padding-top: 0.2em;
