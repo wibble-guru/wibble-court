@@ -80,11 +80,6 @@
 
 .scene-person {
   position: absolute;
-  transition: opacity 0.3s ease-out;
-}
-
-.scene-person.is-hidden {
-  opacity: 0;
 }
 
 /* 세로 화면: 세로 전용 그림이 있으면 그 그림의 중심을 쓴다 (data/assets.ts 의 PORTRAIT_MEDIA 와 같은 기준) */

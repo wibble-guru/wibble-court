@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { bgPortrait, type BgId } from '@/data/assets';
 import { CHARACTER_IDS } from '@/data/characters';
-import { SCENE_PEOPLE, peopleOf, personSrc } from '@/data/scene-people';
+import { SCENE_PEOPLE, cardPeople, peopleOf, personSrc } from '@/data/scene-people';
 
 const entries = Object.entries(SCENE_PEOPLE) as [BgId, NonNullable<(typeof SCENE_PEOPLE)[BgId]>][];
 
@@ -45,5 +45,14 @@ describe('배경 속 픽셀 인물', () => {
     for (const [bg, people] of entries) {
       if (people.portrait) expect(bgPortrait(bg), bg).not.toBeNull();
     }
+  });
+
+  it('에필로그 경찰서 카드(L-04)에 오지안 조각을 얹는다', () => {
+    expect(cardPeople('L-04_officer-desk')).toEqual([
+      expect.objectContaining({
+        who: 'defendant',
+        style: expect.objectContaining({ left: '52.03%' }),
+      }),
+    ]);
   });
 });

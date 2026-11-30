@@ -56,6 +56,10 @@
   filter: grayscale(1) contrast(1.05);
 }
 
+.epilogue-photo .epilogue-person {
+  position: absolute;
+}
+
 /* 스캔라인: 가로줄 겹을 위아래로 천천히 흘림 */
 .epilogue-scan {
   position: absolute;
