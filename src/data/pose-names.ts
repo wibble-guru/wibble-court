@@ -1,6 +1,6 @@
 /**
  * 포즈 번호 뜻 (계획서 71). 줄별 포즈 표를 사람이 확인할 때만 쓴다 — 게임 코드는 가져오지 않는다.
- * 그림: public/assets/chars/<id>.webp (0) · <id>-<n>.webp (1~), 원본은 노션 캐릭터 시트 (검사 7 은 사용자가 따로 준 그림)
+ * 그림: public/assets/chars/<id>.webp (0) · <id>-<n>.webp (1~), 원본은 노션 캐릭터 시트 (검사 7 은 사용자가 따로 준 그림, 오지안 7장은 법정 출석복으로 imggen 재생성 #135)
  */
 import type { CharacterId } from './characters';
 

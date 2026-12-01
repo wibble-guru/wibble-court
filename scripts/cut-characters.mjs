@@ -20,7 +20,7 @@ const SOURCES = [
 const SKIP = /^lee-seowon/;
 const PAD = 0.08; // 머리 위 여백 (든 손이 들어갈 자리)
 const KEEP = 0.6; // 머리 아래로 남길 비율 (허벅지까지 — 아랫부분은 대화창 뒤)
-const HEIGHT = 720; // 화면 최대 높이보다 조금 크게
+const MAX_HEIGHT = 1600; // 레티나 PC 표시 높이(약 777px × 2) 정도까지. 원본이 작으면 키우지 않음
 
 /** 알파로 머리 꼭대기·발끝, 자를 범위 안의 좌우 끝을 잰다 */
 async function measure(file) {
@@ -64,8 +64,8 @@ for (const { dir, match } of SOURCES) {
       .toBuffer();
     await sharp(canvas)
       .extract({ left, top: from + extendTop, width: right - left + 1, height: to - from })
-      .resize({ height: HEIGHT })
-      .webp({ quality: 80, alphaQuality: 85 })
+      .resize({ height: MAX_HEIGHT, withoutEnlargement: true })
+      .webp({ quality: 90, alphaQuality: 90, smartSubsample: true })
       .toFile(`${OUT}/${name}.webp`);
     const meta = await sharp(`${OUT}/${name}.webp`).metadata();
     console.log(`✓ chars/${name} ${meta.width}x${meta.height}`);
