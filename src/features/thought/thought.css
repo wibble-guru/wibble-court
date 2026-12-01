@@ -390,11 +390,11 @@
 .notebook-book-line svg {
   display: block;
   overflow: visible;
-  fill: none;
-  stroke: #1b2038;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.85;
+  /* 필압 윤곽을 채운다. 배경 그림처럼 아주 살짝 번지게 (움직이지 않는 filter) */
+  fill: #1d2236;
+  stroke: none;
+  opacity: 0.7;
+  filter: blur(0.35px);
   mix-blend-mode: multiply;
 }
 
@@ -415,6 +415,8 @@
   display: block;
   width: 100%;
   height: 100%;
+  /* 그림은 책등이 왼쪽인 오른쪽 면 — 배경 공책의 왼쪽 면(물결 줄이 생기는 면)과 맞게 좌우로 뒤집는다 (#131) */
+  transform: scaleX(-1);
 }
 
 .notebook-text {
