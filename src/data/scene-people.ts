@@ -18,14 +18,14 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
       { who: 'clerk', box: [46.95, 47.82, 7.48, 12.54] },
       { who: 'prosecutor', box: [19.44, 50.8, 7.18, 12.75] },
       { who: 'defense', box: [71.77, 51.54, 6.88, 12.22] },
-      { who: 'defendant', box: [80.14, 50.8, 6.88, 14.45] },
+      { who: 'defendant', box: [78.59, 49.12, 10.52, 18.69] },
     ],
     portrait: [
       { who: 'judge', box: [43.04, 31.4, 13.81, 8.19] },
       { who: 'clerk', box: [44.63, 41.57, 11.16, 7.36] },
       { who: 'prosecutor', box: [15.41, 45.45, 13.28, 8.37] },
       { who: 'defense', box: [70.14, 46.95, 11.16, 7.18] },
-      { who: 'defendant', box: [81.3, 46.65, 10.63, 9.04] },
+      { who: 'defendant', box: [77.05, 45.87, 19.23, 10.83] },
     ],
   },
   'L-04_officer-desk': {
@@ -33,24 +33,24 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   },
   'L-08_judge-notebook': {
     landscape: [
-      { who: 'defendant', box: [17.94, 19.13, 6.88, 13.39] },
+      { who: 'defendant', box: [16.2, 17.95, 10.36, 18.41] },
       { who: 'defense', box: [26.32, 19.13, 5.38, 12.22] },
       { who: 'prosecutor', box: [74.76, 19.66, 6.58, 11.69] },
     ],
     portrait: [
-      { who: 'defendant', box: [16.47, 25.73, 10.1, 7.06] },
+      { who: 'defendant', box: [12.43, 25.01, 18.17, 10.23] },
       { who: 'defense', box: [26.57, 25.73, 9.03, 7.06] },
       { who: 'prosecutor', box: [71.2, 25.73, 9.03, 7.06] },
     ],
   },
   'L-09_verdict': {
     landscape: [
-      { who: 'defendant', box: [17.64, 19.13, 7.48, 13.81] },
+      { who: 'defendant', box: [15.73, 17.76, 11.25, 19.98] },
       { who: 'defense', box: [26.61, 19.13, 5.98, 13.28] },
       { who: 'prosecutor', box: [75.06, 18.6, 6.28, 13.28] },
     ],
     portrait: [
-      { who: 'defendant', box: [15.41, 22.14, 11.16, 7.78] },
+      { who: 'defendant', box: [10.95, 21.36, 20.09, 11.31] },
       { who: 'defense', box: [26.57, 22.14, 9.56, 7.78] },
       { who: 'prosecutor', box: [72.26, 21.84, 9.03, 7.78] },
     ],
@@ -60,28 +60,28 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
       { who: 'clerk', box: [11.96, 16.47, 7.18, 13.82] },
       { who: 'han-yura', box: [37.08, 14.35, 7.18, 13.07] },
       { who: 'defense', box: [56.52, 16.47, 6.58, 13.07] },
-      { who: 'defendant', box: [63.4, 16.47, 6.28, 13.07] },
+      { who: 'defendant', box: [61.25, 15.17, 10.63, 18.87] },
     ],
   },
   'E-05_sealed-statement': {
     landscape: [
       { who: 'clerk', box: [19.86, 12.65, 5.74, 10.95] },
       { who: 'defense', box: [55.38, 12.65, 5.2, 10.41] },
-      { who: 'defendant', box: [60.83, 12.65, 5.02, 10.41] },
+      { who: 'defendant', box: [59.11, 11.56, 8.49, 15.08] },
     ],
   },
   'E-06_printed-capture': {
     landscape: [
       { who: 'clerk', box: [11.96, 16.58, 7.3, 12.54] },
       { who: 'defense', box: [57.3, 16.58, 6.7, 12.54] },
-      { who: 'defendant', box: [64.29, 16.58, 6.4, 12.54] },
+      { who: 'defendant', box: [62.4, 15.26, 10.21, 18.13] },
     ],
   },
   'E-14_investigation-docs': {
     landscape: [
       { who: 'clerk', box: [11.96, 16.47, 7.18, 13.82] },
       { who: 'defense', box: [56.52, 16.47, 6.58, 13.07] },
-      { who: 'defendant', box: [63.4, 16.47, 6.28, 13.07] },
+      { who: 'defendant', box: [61.25, 15.17, 10.63, 18.87] },
     ],
   },
 };
