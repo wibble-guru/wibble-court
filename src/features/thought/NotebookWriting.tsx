@@ -113,39 +113,59 @@ function jitter(n: number, k: number): number {
 }
 
 /**
- * ~~~ 물결 줄 (#131). 낱말마다 펜을 대고 떼며, 굽이의 폭·높이와 기준선이 조금씩 흔들린다 — 멀리서 본 흘림 글씨.
+ * 배경 공책에 펜으로 그은 흘림 줄 (#131). 멀리서 본 손글씨처럼 낱말마다 펜을 대고 뗀다.
+ * - 획: 폭·높이가 들쭉날쭉한 아치(ㅁ·ㄴ 이음 같은)를 잇고, 위로 긴 획이 가끔, 오른쪽으로 살짝 기울고 기준선이 흔들린다
+ * - 필압: 대는 곳은 곧 굵어지고 떼는 곳은 가늘게 빠지며 중간에도 조금씩 굵기가 변한다 → 선이 아니라 채운 모양(윤곽)으로 그린다
  * words 는 줄 안 낱말 자리 (x, 폭), unit 은 괘선 간격, mid 는 기준선 높이. 같은 줄은 늘 같은 모양 (jitter)
  */
-function wavePath(words: Word[], unit: number, mid: number, seed: number): string {
-  const f = (v: number) => v.toFixed(1);
+function penPath(words: Word[], unit: number, mid: number, seed: number): string {
+  const f = (v: number) => v.toFixed(2);
   return words
     .map((word, wi) => {
       const r = (i: number, k: number) => jitter(seed * 131 + wi * 17 + i, k);
-      const pts: Point[] = [];
-      let x = word.x;
-      const end = word.x + Math.max(word.w, unit * 0.6);
-      for (let i = 0; x < end; i++) {
-        pts.push([
-          x,
-          mid + unit * 0.06 * Math.sin((x / unit) * 0.9 + seed) + unit * 0.03 * r(i, 3),
-        ]);
-        x += unit * (0.34 + 0.16 * Math.abs(r(i, 1)));
+      const len = Math.max(word.w, unit * 0.6);
+      // 아치: [시작 x, 폭, 높이]
+      const arches: [number, number, number][] = [];
+      for (let x = 0, i = 0; x < len; i++) {
+        const w = unit * (0.24 + 0.2 * Math.abs(r(i, 1)));
+        const tall = r(i, 3) > 0.7;
+        const h = unit * (tall ? 0.7 + 0.15 * r(i, 4) : 0.26 + 0.2 * Math.abs(r(i, 2)));
+        arches.push([x, Math.min(w, len - x + unit * 0.05), h]);
+        x += w;
       }
-      pts.push([end, mid]);
-      let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
-      for (let i = 1; i < pts.length; i++) {
-        const [x0, y0] = pts[i - 1];
-        const [x1, y1] = pts[i];
-        // 굽이: 위로 높게 · 아래로 얕게 번갈아 (글자 몸통과 이음 획)
-        const up = i % 2 === 1;
-        const h = unit * (up ? 0.3 + 0.22 * Math.abs(r(i, 2)) : 0.1 + 0.12 * Math.abs(r(i, 4)));
-        const cy = (y0 + y1) / 2 + (up ? -h * 2 : h * 2);
-        const cx = (x0 + x1) / 2 + (up ? unit * 0.05 : 0);
-        d += ` Q${f(cx)} ${f(cy)} ${f(x1)} ${f(y1)}`;
+      // 가운데 선을 촘촘히 따고, 점마다 필압 굵기
+      const center: Point[] = [];
+      const widths: number[] = [];
+      const step = unit * 0.035;
+      for (let x = 0, a = 0; x <= len; x += step) {
+        while (a < arches.length - 1 && x > arches[a][0] + arches[a][1]) a++;
+        const [ax, aw, ah] = arches[a];
+        const p = Math.min(1, Math.max(0, (x - ax) / aw));
+        const lift = ah * Math.pow(Math.sin(Math.PI * p), 0.85);
+        const drift = unit * 0.05 * Math.sin((x / unit) * 0.8 + seed + wi) + unit * 0.02 * r(a, 5);
+        const y = mid - lift + drift;
+        center.push([word.x + x + lift * 0.2, y]);
+        const t = x / len;
+        const press = Math.min(1, t / 0.07 + 0.25) * (t > 0.68 ? 1 - ((t - 0.68) / 0.32) * 0.8 : 1);
+        widths.push(unit * 0.12 * press * (0.8 + 0.2 * Math.sin((x / unit) * 2.7 + wi * 1.3)));
       }
-      return d;
+      // 윤곽: 가운데 선 양쪽으로 굵기의 반씩
+      const left: string[] = [];
+      const right: string[] = [];
+      center.forEach(([x, y], i) => {
+        const [px, py] = center[Math.max(0, i - 1)];
+        const [nx, ny] = center[Math.min(center.length - 1, i + 1)];
+        const dx = nx - px;
+        const dy = ny - py;
+        const n = Math.hypot(dx, dy) || 1;
+        const ox = (-dy / n) * (widths[i] / 2);
+        const oy = (dx / n) * (widths[i] / 2);
+        left.push(`${f(x + ox)} ${f(y + oy)}`);
+        right.push(`${f(x - ox)} ${f(y - oy)}`);
+      });
+      return `M${left.join('L')}L${right.reverse().join('L')}Z`;
     })
-    .join(' ');
+    .join('');
 }
 
 type Word = { x: number; w: number };
@@ -347,7 +367,7 @@ export function NotebookWriting({ lines, onDone }: Props) {
           box,
           stroke,
           y: bookRow * (BOOK_FIRST + BOOK_STEP * n) - bookRow * 0.08 - top,
-          d: wavePath(words, bookRow, top, n + 1),
+          d: penPath(words, bookRow, top, n + 1),
         };
       })
     : [];
@@ -401,11 +421,7 @@ export function NotebookWriting({ lines, onDone }: Props) {
                 <span className="notebook-text-window">
                   <span className="notebook-text-ink">
                     <svg width={r.len + r.stroke} height={r.box} aria-hidden="true">
-                      <path
-                        d={r.d}
-                        transform={`translate(${r.stroke / 2} 0)`}
-                        strokeWidth={r.stroke}
-                      />
+                      <path d={r.d} transform={`translate(${r.stroke / 2} 0)`} />
                     </svg>
                   </span>
                 </span>
