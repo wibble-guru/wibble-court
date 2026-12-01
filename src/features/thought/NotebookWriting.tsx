@@ -1,100 +1,47 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { PORTRAIT_MEDIA, bgFocus, bgPortrait } from '@/data/assets';
 
-const BG = 'L-08_judge-notebook';
-/** L-08 그림 비율 (가로 1920×1081, 세로 941×1671). data/scene-people 를 불러오면 본편이 그 청크를 같이 챙겨 커져서 여기 둔다 */
-const LANDSCAPE_RATIO = 1920 / 1081;
-const PORTRAIT_RATIO = 941 / 1671;
+const BASE = import.meta.env.BASE_URL;
+const PAGE_SRC = `${BASE}assets/ui/notebook-page.webp`;
+const PEN_SRC = `${BASE}assets/ui/pen.webp`;
 
-/** 손글씨 폰트 (#109). 생각 기록 청크가 불릴 때 미리 받아 둔다 — 적을 때 글씨체가 바뀌어 보이지 않게 */
+/** 손글씨 폰트 (#109)와 클로즈업 그림 (#127). 생각 기록 청크가 불릴 때 미리 받아 둔다 */
 const FONT = 'wibble-pen';
 if (typeof FontFace !== 'undefined') {
-  const face = new FontFace(FONT, `url(${import.meta.env.BASE_URL}assets/fonts/nanum-pen.woff2)`);
+  const face = new FontFace(FONT, `url(${BASE}assets/fonts/nanum-pen.woff2)`);
   document.fonts.add(face);
   void face.load().catch(() => undefined);
 }
+for (const src of [PAGE_SRC, PEN_SRC]) new Image().src = src;
 
-type Point = [number, number];
 /**
- * 공책 왼쪽 면 괘선의 첫 줄·마지막 줄이 이루는 사각형 (#123). 배경 그림 크기 대비 %
- * [첫 괘선 왼쪽 끝, 첫 괘선 오른쪽 끝, 마지막 괘선 오른쪽 끝, 마지막 괘선 왼쪽 끝]. 그 사이 괘선은 RULES 칸으로 고르게 (원근은 변환이 맡는다)
+ * 공책 한 면 그림(notebook-page, 2:3)의 괘선 — 그림 높이 대비 %. 첫 괘선, 간격, 개수.
+ * 글은 둘째 괘선부터 한 줄에 한 칸, 왼쪽 여백선 오른쪽에서 시작 (그림 폭 대비 %)
  */
-type Quad = [Point, Point, Point, Point];
-const PAGE: Record<'landscape' | 'portrait', Quad> = {
-  landscape: [[26.03, 56.85], [42.56, 55.14], [42.43, 78.27], [20.3, 80.68]],
-  portrait: [[23.73, 60.52], [44.46, 60.16], [44.46, 72.33], [15.59, 73.09]],
-}; // prettier-ignore
-/** 첫 괘선과 마지막 괘선 사이 칸 수 (괘선 19개) */
-const RULES = 18;
-/** 한 줄은 괘선 두 칸, 글자 바닥은 괘선 위 */
-const RULES_PER_LINE = 2;
-/** 손글씨 폰트(나눔손글씨 펜) 세로 값 (em): 줄 상자 안 기준선 = ascent, 글자 몸통 높이 ≈ 0.61 */
+const RULE_FIRST = 11.33;
+const RULE_STEP = 4.232;
+const RULES = 20;
+const TEXT_LEFT = 9.5;
+const TEXT_RIGHT = 93;
+/** 손글씨 폰트(나눔손글씨 펜) 세로 값 (em): 줄 상자 안 기준선 = ascent */
 const FONT_ASCENT = 0.8;
 const FONT_DESCENT = 0.2;
-const GLYPH_HEIGHT = 0.61;
-/** 왼쪽·오른쪽 여백 (공책 면 폭 대비) */
-const MARGIN_X = 0.05;
+/** 펜 그림(pen, 정사각형)에서 펜 끝 자리 (그림 대비 비율)와 종이 폭 대비 펜 크기 */
+const PEN_TIP = [0, 0.9966];
+const PEN_SIZE = 0.42;
 
-/** 펜 속도: 한 줄을 그리는 시간(짧은 줄 ~ 꽉 찬 줄), 줄 사이 쉼, 종이가 사라진 뒤 시작, 다 쓴 뒤 머무는 시간 (ms) */
-const DRAW_MIN = 220;
-const DRAW_FULL = 520;
-const GAP = 60;
-const START = 250;
-const HOLD = 700;
+/** 펜 속도: 한 줄을 쓰는 시간(짧은 줄 ~ 꽉 찬 줄), 줄을 옮기는 시간, 종이가 다가온 뒤 시작, 다 쓴 뒤 머무는 시간, 물러나는 시간 (ms) */
+const WRITE_MIN = 350;
+const WRITE_FULL = 750;
+const MOVE = 170;
+const START = 420;
+const HOLD = 800;
+const LEAVE = 300;
+/** 글줄이 드러나는 속도 곡선 — 펜도 같은 곡선으로 움직여 펜 끝과 글씨가 맞는다 (thought.css 와 같은 값) */
+const WRITE_EASE = 'cubic-bezier(0.4, 0.1, 0.4, 1)';
 
-/**
- * 정사각형 (0,0)(1,0)(1,1)(0,1) → 사각형 네 점 원근 변환 (Heckbert).
- * 글 덩어리(ew × eh px)를 공책 면에 눕히는 matrix3d 를 만든다. 틀 크기(W × H px)가 바뀌면 다시 계산
- */
-function pageMatrix(quad: Quad, W: number, H: number, ew: number, eh: number): string {
-  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = quad.map(([x, y]) => [x / 100, y / 100]);
-  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3; // prettier-ignore
-  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3; // prettier-ignore
-  const den = dx1 * dy2 - dx2 * dy1;
-  const g = (dx3 * dy2 - dx2 * dy3) / den;
-  const h = (dx1 * dy3 - dx3 * dy1) / den;
-  const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3; // prettier-ignore
-  const d = y1 - y0 + g * y1, e = y3 - y0 + h * y3; // prettier-ignore
-  // 열 우선: [W·a/ew, H·d/ew, 0, g/ew,  W·b/eh, H·e/eh, 0, h/eh,  0,0,1,0,  W·x0, H·y0, 0, 1]
-  const m = [W * a / ew, H * d / ew, 0, g / ew, W * b / eh, H * e / eh, 0, h / eh, 0, 0, 1, 0, W * x0, H * y0, 0, 1]; // prettier-ignore
-  return `matrix3d(${m.map((v) => +v.toFixed(6)).join(',')})`;
-}
+type Row = { text: string; width: number };
 
-/**
- * 지금 화면에서 L-08 그림이 깔린 틀 (SceneBackground 의 cover 와 같은 크기·자리).
- * 창 크기가 아니라 기록장 배경 겹(.notebook-layer)의 실제 크기로 잰다 — iframe·모바일 주소창 등으로 다를 수 있어서 (#123)
- */
-function layout() {
-  const host = document.querySelector('.notebook-layer')?.getBoundingClientRect();
-  const vw = host?.width || window.innerWidth;
-  const vh = host?.height || window.innerHeight;
-  const portrait = bgPortrait(BG);
-  const vertical = portrait !== null && window.matchMedia(PORTRAIT_MEDIA).matches;
-  const ar = vertical ? PORTRAIT_RATIO : LANDSCAPE_RATIO;
-  const [fx = '50', fy = '50'] = (vertical && portrait ? portrait.focus : bgFocus(BG)).split(' ');
-  const W = Math.max(vw, vh * ar);
-  const H = Math.max(vh, vw / ar);
-  return {
-    quad: PAGE[vertical ? 'portrait' : 'landscape'],
-    W,
-    H,
-    left: (host?.left ?? 0) + (vw - W) * (parseFloat(fx) / 100),
-    top: (host?.top ?? 0) + (vh - H) * (parseFloat(fy) / 100),
-  };
-}
-
-/** 매번 같은 값이 나오는 작은 흔들림 (-1 ~ 1). 줄 번호·자리로 정한다 */
-function jitter(n: number, k: number): number {
-  return (Math.sin(n * 12.9898 + k * 78.233) * 43758.5453) % 1;
-}
-
-type Word = { x: number; w: number };
-type Row = { words: Word[]; width: number };
-
-/**
- * 글을 실제 글자 폭으로 재어 화면 줄을 나눈다. 낱말마다 자리(x)와 폭(w)도 — 흘림 줄을 낱말 길이만큼 긋고 낱말 사이에서 펜을 뗀다.
- * 낱말 안에서는 줄을 바꾸지 않는다
- */
+/** 글을 실제 글자 폭으로 재어 화면 줄을 나눈다 (줄마다 펜이 한 번씩 지나간다). 낱말 안에서는 줄을 바꾸지 않는다 */
 function wrap(lines: string[], font: number, max: number): Row[] {
   const ctx = document.createElement('canvas').getContext('2d');
   const measure = (t: string) => {
@@ -102,135 +49,125 @@ function wrap(lines: string[], font: number, max: number): Row[] {
     ctx.font = `${font}px ${FONT}, sans-serif`;
     return ctx.measureText(t).width;
   };
-  const toRow = (words: string[]): Row => ({
-    words: words.map((word, i) => ({
-      x: i ? measure(words.slice(0, i).join(' ') + ' ') : 0,
-      w: measure(word),
-    })),
-    width: measure(words.join(' ')),
-  });
   const rows: Row[] = [];
   for (const line of lines) {
     let row: string[] = [];
     for (const word of line.split(' ')) {
       const next = [...row, word];
       if (row.length && measure(next.join(' ')) > max) {
-        rows.push(toRow(row));
+        rows.push({ text: row.join(' '), width: measure(row.join(' ')) });
         row = [word];
       } else row = next;
     }
-    rows.push(toRow(row));
+    rows.push({ text: row.join(' '), width: measure(row.join(' ')) });
   }
   return rows;
-}
-
-/**
- * 흘림체 같은 구불구불한 줄 (#123 사용자 요청: 글씨 대신 줄, 흘려 쓴 느낌).
- * 낱말마다 펜을 대고 위·아래를 오가며 오른쪽으로 흘린다: 몸통 높이는 조금씩 다르고, 가끔 위로 길게(ㄹ·ㅎ 같은 획)·아래로 내려간다.
- * 위쪽 점은 오른쪽으로 조금 밀어 기울인다. 점들을 Catmull-Rom 곡선으로 부드럽게 잇는다. 같은 줄은 늘 같은 모양 (jitter)
- */
-function scribblePath(row: Row, seed: number, base: number, font: number): string {
-  const body = font * 0.3; // 몸통 높이
-  const step = font * 0.2; // 위·아래를 한 번 오가는 반 폭
-  const f = (v: number) => v.toFixed(1);
-  return row.words
-    .map((word, wi) => {
-      const n = Math.max(2, Math.round(word.w / step));
-      const pts: [number, number][] = [];
-      for (let i = 0; i <= n; i++) {
-        const r = (k: number) => jitter(seed * 97 + wi * 13 + i, k);
-        const up = i % 2 === 1;
-        let h = up ? body * (0.75 + 0.45 * Math.abs(r(1))) : body * 0.08 * r(2);
-        if (up && r(3) > 0.72) h = body * (1.7 + 0.3 * r(4)); // 위로 긴 획
-        if (!up && r(5) > 0.8) h = -body * 0.7; // 아래로 내려가는 획
-        const x = word.x + (word.w * i) / n + (up ? h * 0.22 : 0);
-        pts.push([x, base - h]);
-      }
-      // Catmull-Rom → 3차 베지어
-      let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
-      for (let i = 0; i < pts.length - 1; i++) {
-        const [p0, p1, p2, p3] = [
-          pts[i - 1] ?? pts[i],
-          pts[i],
-          pts[i + 1],
-          pts[i + 2] ?? pts[i + 1],
-        ];
-        const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
-        const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
-        d += ` C${f(c1[0])} ${f(c1[1])} ${f(c2[0])} ${f(c2[1])} ${f(p2[0])} ${f(p2[1])}`;
-      }
-      return d;
-    })
-    .join(' ');
 }
 
 type Props = { lines: string[]; onDone: () => void };
 
 /**
- * 생각 기록을 공책에 적는 연출 (#109). 재판장 기록장(L-08) 그림의 펼친 공책 왼쪽 면에 펜으로 흘려 쓴 줄을 그린다 (#123, 사용자 요청: 글씨 대신 줄).
- * 줄 수·낱말 길이는 고른 답을 손글씨로 썼을 때와 같다 (실제 글자 폭으로 잰다). 글은 보조기기에만.
- * 줄은 괘선에 맞추고(두 칸에 한 줄, 바닥이 괘선 위), 공책 면 원근을 따르며 면 밖으로 나가지 않는다.
- * 그리기는 펜 끝이 길을 따라가는 선 그리기(stroke-dashoffset) — AGENTS 성능 규칙 3 의 예외 (사용자 승인).
- * 다 쓰고 잠깐 머문 뒤 onDone. 화면을 누르거나 Enter·Space 면 바로
+ * 생각 기록을 공책에 적는 연출 (#109, #127). 기록하면 판사 책상 공책의 한 면이 정면 클로즈업으로 다가오고,
+ * 만년필이 줄을 따라 움직이며 고른 답이 손글씨로 적힌 뒤 물러난다 (게임 레퍼런스: Obra Dinn·Life is Strange 의 정면 공책, Psychomancer 의 쓰는 펜).
+ * 종이는 평평한 정면 그림이라 글씨가 괘선에 그대로 놓인다. 움직임은 opacity·transform 만:
+ * 글줄 = 창과 글을 반대로 밀어 왼쪽부터 드러남, 펜 = 같은 시간·같은 곡선으로 그 줄 위를 이동.
+ * 다 쓰고 머문 뒤 onDone. 화면을 누르거나 Enter·Space 면 바로
  */
 export function NotebookWriting({ lines, onDone }: Props) {
-  const [box, setBox] = useState(layout);
   const doneRef = useRef(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const paperRef = useRef<HTMLDivElement>(null);
+  const penRef = useRef<HTMLImageElement>(null);
+  const [size, setSize] = useState(0); // 종이 폭 (px)
+  const [leaving, setLeaving] = useState(false);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
   const finish = () => {
     if (doneRef.current) return;
     doneRef.current = true;
     onDone();
   };
 
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 종이 크기 (화면에 맞춰 CSS 가 정한다) → 글자 크기·줄 위치
+  useEffect(() => {
+    const paper = paperRef.current;
+    if (!paper) return;
+    const read = () => setSize(paper.getBoundingClientRect().width);
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(paper);
+    buttonRef.current?.focus({ preventScroll: true });
+    return () => observer.disconnect();
+  }, []);
 
-  // 글 덩어리 = 괘선 사각형을 평평하게 편 것 (공책 면의 평균 폭·높이). 한 칸 = 괘선 간격
-  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = box.quad;
-  const ew = (((x1 - x0 + (x2 - x3)) / 2) * box.W) / 100;
-  const eh = (((y3 - y0 + (y2 - y1)) / 2) * box.H) / 100;
-  const rule = eh / RULES;
-  const lineBox = rule * RULES_PER_LINE;
-  const width = ew * (1 - 2 * MARGIN_X);
-  // 글자 몸통이 두 칸의 약 3/4. 글이 길어 줄이 모자라면 (괘선은 그대로 두고) 글자만 줄인다
-  const maxLines = Math.floor(RULES / RULES_PER_LINE) - 1;
-  let font = (lineBox * 0.75) / GLYPH_HEIGHT;
-  let rows = wrap(lines, font, width);
-  while (font > rule && rows.length > maxLines) {
-    font *= 0.92;
-    rows = wrap(lines, font, width);
-  }
+  const height = size * 1.5;
+  const rule = (height * RULE_STEP) / 100;
+  const font = rule * 0.95;
+  const left = (size * TEXT_LEFT) / 100;
+  const maxWidth = (size * (TEXT_RIGHT - TEXT_LEFT)) / 100;
+  const rows = size ? wrap(lines, font, maxWidth).slice(0, RULES - 2) : [];
   // 기준선을 줄 상자 바닥(괘선)에: 줄 상자 안 기준선 = 반 행간 + ascent
-  const baseline = (lineBox - (FONT_ASCENT + FONT_DESCENT) * font) / 2 + FONT_ASCENT * font;
-  const shift = lineBox - baseline;
+  const baseline = (rule - (FONT_ASCENT + FONT_DESCENT) * font) / 2 + FONT_ASCENT * font;
+  const ruleY = (k: number) => (height * (RULE_FIRST + RULE_STEP * k)) / 100;
 
-  // 줄마다 펜으로 그린다: 긴 줄일수록 조금 더 오래, 줄 사이엔 잠깐 쉰다
-  const durations = rows.map((row) =>
-    reduced ? 0 : DRAW_MIN + (DRAW_FULL - DRAW_MIN) * Math.min(1, row.width / width),
+  // 줄마다: 펜을 줄 처음으로 옮기고(MOVE) 줄을 쓴다(d). 긴 줄일수록 조금 더 오래
+  const writes = rows.map((row) =>
+    reduced ? 0 : WRITE_MIN + (WRITE_FULL - WRITE_MIN) * Math.min(1, row.width / maxWidth),
   );
   const begin = reduced ? 0 : START;
-  const draws = durations.map((d, n) => ({
-    d,
-    t: begin + durations.slice(0, n).reduce((sum, x) => sum + x + GAP, 0),
-  }));
-  const total = begin + durations.reduce((sum, x) => sum + x + GAP, 0);
+  const starts = writes.map((_, n) =>
+    writes.slice(0, n).reduce((sum, d) => sum + MOVE + d, begin + MOVE),
+  );
+  const total = begin + writes.reduce((sum, d) => sum + MOVE + d, 0);
 
+  // 펜: 줄마다 처음으로 옮겼다가 같은 시간·같은 곡선으로 줄 끝까지. 다 쓰면 살짝 들어 올린다
+  const rowsKey = rows.map((r) => r.text).join('\n');
   useEffect(() => {
-    const onResize = () => setBox(layout());
-    window.addEventListener('resize', onResize);
-    buttonRef.current?.focus({ preventScroll: true });
-    const timer = setTimeout(finish, total + HOLD + (reduced ? 300 : 0));
+    const pen = penRef.current;
+    if (!pen || !rows.length) return;
+    const penSize = size * PEN_SIZE;
+    const at = (x: number, y: number, lift = 0) =>
+      `translate(${x - PEN_TIP[0] * penSize + lift}px, ${y - PEN_TIP[1] * penSize - lift}px)`;
+    const end = rows.length - 1;
+    const lastX = left + rows[end].width;
+    if (reduced) {
+      pen.style.transform = at(lastX, ruleY(end + 1), rule * 0.6);
+      return;
+    }
+    const span = total + 260;
+    const frames: Keyframe[] = [{ transform: at(left - rule, ruleY(1), rule * 1.4), offset: 0 }];
+    rows.forEach((row, n) => {
+      const y = ruleY(n + 1);
+      frames.push({
+        transform: at(left, y),
+        offset: (starts[n] - MOVE) / span,
+        easing: 'ease-in-out',
+      });
+      frames.push({ transform: at(left, y), offset: starts[n] / span, easing: WRITE_EASE });
+      frames.push({ transform: at(left + row.width, y), offset: (starts[n] + writes[n]) / span });
+    });
+    frames.push({ transform: at(lastX, ruleY(end + 1), rule * 0.6), offset: 1 });
+    const animation = pen.animate(frames, { duration: span, fill: 'forwards' });
+    return () => animation.cancel();
+  }, [size, rowsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 다 쓰고 머문 뒤 물러나고 넘어간다
+  const ready = size > 0;
+  useEffect(() => {
+    if (!ready) return;
+    const leave = setTimeout(() => setLeaving(true), total + HOLD);
+    const done = setTimeout(finish, total + HOLD + (reduced ? 0 : LEAVE));
     return () => {
-      window.removeEventListener('resize', onResize);
-      clearTimeout(timer);
+      clearTimeout(leave);
+      clearTimeout(done);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <button
       ref={buttonRef}
       type="button"
-      className="notebook-writing"
+      className={`notebook-closeup${leaving ? 'is-leaving' : ''}`}
       onClick={finish}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -239,45 +176,41 @@ export function NotebookWriting({ lines, onDone }: Props) {
         }
       }}
     >
-      <span
-        className="notebook-writing-page"
-        style={{
-          left: `${box.left}px`,
-          top: `${box.top}px`,
-          width: `${ew}px`,
-          height: `${eh}px`,
-          // 첫 줄의 글자 바닥은 셋째 괘선(두 칸 아래) 위
-          padding: `${shift}px ${ew * MARGIN_X}px 0`,
-          fontSize: `${font}px`,
-          lineHeight: `${lineBox}px`,
-          transform: pageMatrix(box.quad, box.W, box.H, ew, eh),
-        }}
-      >
-        {rows.map((row, n) => {
-          // 줄 상자 안에서 괘선 자리 (첫 줄 상자는 shift 만큼 내려와 있다)
-          const base = lineBox - shift;
-          const w = row.width + font * 0.4;
-          return (
-            <svg
+      <div ref={paperRef} className="notebook-paper">
+        <img className="notebook-paper-img" src={PAGE_SRC} alt="" draggable={false} />
+        <span
+          className="notebook-text"
+          style={{
+            left: `${left}px`,
+            top: `${ruleY(1) - baseline}px`,
+            fontSize: `${font}px`,
+            lineHeight: `${rule}px`,
+          }}
+        >
+          {rows.map((row, n) => (
+            <span
               key={n}
-              className="notebook-writing-ink"
-              width={w}
-              height={lineBox}
-              viewBox={`0 0 ${w} ${lineBox}`}
-              aria-hidden="true"
-              style={{ '--d': `${draws[n].d}ms`, '--t': `${draws[n].t}ms` }}
+              className="notebook-text-line"
+              style={{ '--d': `${writes[n]}ms`, '--t': `${starts[n]}ms` }}
             >
-              <path
-                d={scribblePath(row, n + 1, base, font)}
-                pathLength={1}
-                stroke-width={Math.max(1.1, font * 0.075)}
-              />
-            </svg>
-          );
-        })}
-        {/* 화면에는 줄만 보이고, 고른 답 글은 보조기기에 */}
-        <span className="sr-only">{lines.join(' ')}</span>
-      </span>
+              {/* 창(바깥)은 오른쪽으로, 글(안)은 그만큼 왼쪽으로 움직여 글은 제자리, 보이는 곳만 왼쪽부터 넓어진다 */}
+              <span className="notebook-text-window">
+                <span className="notebook-text-ink">{row.text}</span>
+              </span>
+            </span>
+          ))}
+          {/* 보조기기용: 잘린 줄 없이 고른 답 전체 */}
+          <span className="sr-only">{lines.join(' ')}</span>
+        </span>
+        <img
+          ref={penRef}
+          className="notebook-pen"
+          src={PEN_SRC}
+          alt=""
+          draggable={false}
+          style={{ width: `${size * PEN_SIZE}px`, height: `${size * PEN_SIZE}px` }}
+        />
+      </div>
     </button>
   );
 }
