@@ -18,14 +18,14 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
       { who: 'clerk', box: [46.95, 47.82, 7.48, 12.54] },
       { who: 'prosecutor', box: [19.44, 50.8, 7.18, 12.75] },
       { who: 'defense', box: [71.77, 51.54, 6.88, 12.22] },
-      { who: 'defendant', box: [80.14, 50.8, 6.88, 12.96] },
+      { who: 'defendant', box: [80.14, 50.8, 6.88, 14.45] },
     ],
     portrait: [
       { who: 'judge', box: [43.04, 31.4, 13.81, 8.19] },
       { who: 'clerk', box: [44.63, 41.57, 11.16, 7.36] },
       { who: 'prosecutor', box: [15.41, 45.45, 13.28, 8.37] },
       { who: 'defense', box: [70.14, 46.95, 11.16, 7.18] },
-      { who: 'defendant', box: [81.3, 46.65, 10.63, 7.48] },
+      { who: 'defendant', box: [81.3, 46.65, 10.63, 9.04] },
     ],
   },
   'L-04_officer-desk': {
@@ -33,7 +33,7 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   },
   'L-08_judge-notebook': {
     landscape: [
-      { who: 'defendant', box: [17.94, 19.13, 6.88, 12.22] },
+      { who: 'defendant', box: [17.94, 19.13, 6.88, 13.39] },
       { who: 'defense', box: [26.32, 19.13, 5.38, 12.22] },
       { who: 'prosecutor', box: [74.76, 19.66, 6.58, 11.69] },
     ],
