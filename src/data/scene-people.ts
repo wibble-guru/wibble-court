@@ -3,7 +3,8 @@ import type { CharacterId } from './characters';
 
 /**
  * 배경 속 픽셀 인물 (계획서 105). 배경 그림에서 사람을 빼고 조각 그림으로 따로 얹는다.
- * 검사석 시점 증거 장면(E-*)은 법정(L-01)과 같게 변호인이 왼쪽, 오지안이 오른쪽.
+ * 검사석 시점 증거 장면(E-*)은 법정(L-01)과 같은 배치: 왼쪽 뒤 재판장석(빈자리) 아래 서기석에 서기, 그 앞 증인석,
+ * 맞은편 변호인석에 변호인(왼쪽)과 오지안(오른쪽) (#137).
  * box = 조각 그림의 자리, 배경 그림 크기 대비 % [왼쪽, 위, 폭, 높이].
  */
 export type PersonSprite = { who: CharacterId; box: [number, number, number, number] };
@@ -56,27 +57,31 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   },
   'E-02_statements': {
     landscape: [
-      { who: 'han-yura', box: [33.49, 5.84, 7.78, 19.66] },
-      { who: 'defendant', box: [56.52, 9.56, 6.28, 16.47] },
-      { who: 'defense', box: [49.94, 9.03, 6.28, 17.0] },
+      { who: 'clerk', box: [11.96, 16.47, 7.18, 13.82] },
+      { who: 'han-yura', box: [37.08, 14.35, 7.18, 13.07] },
+      { who: 'defense', box: [56.52, 16.47, 6.58, 13.07] },
+      { who: 'defendant', box: [63.4, 16.47, 6.28, 13.07] },
     ],
   },
   'E-05_sealed-statement': {
     landscape: [
-      { who: 'defendant', box: [55.62, 9.56, 5.08, 10.84] },
-      { who: 'defense', box: [49.94, 9.35, 5.68, 11.05] },
+      { who: 'clerk', box: [19.86, 12.65, 5.74, 10.95] },
+      { who: 'defense', box: [55.38, 12.65, 5.2, 10.41] },
+      { who: 'defendant', box: [60.83, 12.65, 5.02, 10.41] },
     ],
   },
   'E-06_printed-capture': {
     landscape: [
-      { who: 'defendant', box: [56.82, 12.22, 5.68, 12.75] },
-      { who: 'defense', box: [49.04, 11.69, 5.98, 13.28] },
+      { who: 'clerk', box: [11.96, 16.58, 7.3, 12.54] },
+      { who: 'defense', box: [57.3, 16.58, 6.7, 12.54] },
+      { who: 'defendant', box: [64.29, 16.58, 6.4, 12.54] },
     ],
   },
   'E-14_investigation-docs': {
     landscape: [
-      { who: 'defendant', box: [55.8, 12.22, 6.7, 13.28] },
-      { who: 'defense', box: [49.52, 12.22, 5.8, 13.28] },
+      { who: 'clerk', box: [11.96, 16.47, 7.18, 13.82] },
+      { who: 'defense', box: [56.52, 16.47, 6.58, 13.07] },
+      { who: 'defendant', box: [63.4, 16.47, 6.28, 13.07] },
     ],
   },
 };
