@@ -331,74 +331,120 @@
 }
 
 /*
- * 공책에 적기 (#109, NotebookWriting): 기록하면 종이가 사라지고 배경 공책 왼쪽 면에 손글씨가 한 자씩.
- * 글 덩어리는 공책 면 기울기에 맞춘 고정 matrix3d (JS 계산). 움직임은 글자 opacity 만
+ * 공책에 적기 (#109, #127, NotebookWriting): 기록하면 종이 판이 사라지고, 판사 공책의 한 면이 정면 클로즈업으로 다가와
+ * 만년필이 줄을 따라 움직이며 고른 답을 손글씨로 쓴다. 움직임은 opacity·transform 만
  */
 .sheet.is-written {
   opacity: 0;
   transition: opacity 0.25s ease-out;
 }
 
-.notebook-writing {
+.notebook-closeup {
   position: fixed;
   inset: 0;
-  z-index: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
   margin: 0;
   padding: 0;
   border: 0;
-  background: transparent;
+  background: rgb(8 7 6 / 0.55);
   cursor: pointer;
   outline: none;
-  /* 잉크가 종이의 조명·그늘을 그대로 받게 (밝은 곳은 진하게, 그늘진 곳은 더 어둡게) */
-  mix-blend-mode: multiply;
+  animation: closeup-in 0.35s ease-out both;
 }
 
-/* 괘선 사각형을 평평하게 편 글 덩어리. 크기·글자·행간·원근은 JS (NotebookWriting) */
-.notebook-writing-page {
-  position: absolute;
-  box-sizing: border-box;
+.notebook-closeup.is-leaving {
+  opacity: 0;
+  transition: opacity 0.3s ease-in;
+}
+
+/* 공책 한 면 (2:3). 세로 화면은 폭에, 가로 화면은 높이에 맞춘다 */
+.notebook-paper {
+  position: relative;
+  width: min(92vw, calc(88vh * 2 / 3));
+  aspect-ratio: 2 / 3;
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+  animation: paper-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.notebook-paper-img {
   display: block;
-  overflow: hidden;
-  transform-origin: 0 0;
+  width: 100%;
+  height: 100%;
+}
+
+.notebook-text {
+  position: absolute;
   color: #1b2038;
   font-family: 'wibble-pen', var(--font-sans, sans-serif);
   text-align: left;
-  word-break: keep-all;
+  white-space: nowrap;
+  /* 잉크가 종이의 그늘을 받게 */
+  mix-blend-mode: multiply;
   opacity: 0.92;
 }
 
-/*
- * 흘려 쓴 줄 하나 (svg). 펜 끝이 길을 따라가며 그린다: 길 전체를 1 로 두고(pathLength) 점선 간격을 1 에서 0 으로.
- * 천천히 대고 빨리 흘리다 끝에서 멈추는 속도. 길이·시작은 --d·--t (NotebookWriting).
- * AGENTS 성능 규칙 3(opacity·transform 만)의 예외 — 사용자 승인, 줄 몇 개라 그리기 비용이 작다
- */
-.notebook-writing-ink {
+.notebook-text-line {
   display: block;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
-.notebook-writing-ink path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: ink-draw var(--d) cubic-bezier(0.45, 0.05, 0.3, 1) var(--t) forwards;
+/* 한 줄을 펜이 지나가는 만큼 왼쪽부터: 창(window)과 글(ink)을 반대로 밀어 글은 제자리 (NotebookWriting 의 WRITE_EASE 와 같은 곡선) */
+.notebook-text-window {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  animation: write-window var(--d) cubic-bezier(0.4, 0.1, 0.4, 1) var(--t) both;
 }
 
-@keyframes ink-draw {
-  to {
-    stroke-dashoffset: 0;
+.notebook-text-ink {
+  display: inline-block;
+  padding: 0 0.15em 0 0;
+  animation: write-ink var(--d) cubic-bezier(0.4, 0.1, 0.4, 1) var(--t) both;
+}
+
+.notebook-pen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  filter: drop-shadow(-6px 10px 6px rgb(0 0 0 / 0.35));
+}
+
+@keyframes closeup-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes paper-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+  }
+}
+
+@keyframes write-window {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes write-ink {
+  from {
+    transform: translateX(100%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sheet.is-written {
+  .sheet.is-written,
+  .notebook-closeup.is-leaving {
     transition: none;
   }
-  .notebook-writing-ink path {
+  .notebook-closeup,
+  .notebook-paper,
+  .notebook-text-window,
+  .notebook-text-ink {
     animation: none;
-    stroke-dashoffset: 0;
   }
 }
