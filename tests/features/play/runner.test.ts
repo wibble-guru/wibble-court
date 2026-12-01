@@ -4,13 +4,19 @@ import type { AnswerInput } from '@/engine/engine';
 import type { SceneId } from '@/engine/types';
 import {
   advance,
+  answerWalk,
   currentPrompt,
   isSingleChoice,
+  lineKeyOf,
   resumePlay,
   startPlay,
+  stepBack,
+  stepForward,
   submit,
   visibleLines,
+  walkFrom,
   type Play,
+  type Walk,
 } from '@/features/play/runner';
 
 /** 모든 질문에 줄 답 (Q1~Q9 는 A, 판결은 무죄) */
@@ -142,5 +148,60 @@ describe('플레이 진행', () => {
     };
     expect(resumePlay(broken)).toBeNull();
     expect(resumePlay({ ...startPlay(), cursor: { at: 'end', next: 'RESULT' } })).toBeNull();
+  });
+});
+
+describe('방향키로 대사 오가기 (Walk)', () => {
+  const sceneOf = (w: Walk) => (w.play.cursor.at === 'end' ? null : w.play.cursor.sceneId);
+
+  it('← 는 이전 대사, → 는 다시 같은 진행으로', () => {
+    let walk = walkFrom(startPlay());
+    walk = stepForward(stepForward(walk));
+    expect(lineKeyOf(walk.play)).toBe('P00:2');
+    const back = stepBack(walk);
+    expect(lineKeyOf(back.play)).toBe('P00:1');
+    expect(stepForward(back).play).toBe(walk.play);
+  });
+
+  it('처음 대사와 질문 단계에서는 ← 가 아무것도 바꾸지 않는다', () => {
+    const first = walkFrom(startPlay());
+    expect(stepBack(first)).toBe(first);
+    let walk = first;
+    while (walk.play.cursor.at === 'line') walk = stepForward(walk);
+    expect(stepBack(walk)).toBe(walk);
+  });
+
+  it('답한 질문 너머로는 돌아가지 않는다', () => {
+    let walk = walkFrom(startPlay());
+    while (walk.play.cursor.at === 'line') walk = stepForward(walk);
+    while (walk.play.cursor.at === 'prompt') walk = answerWalk(walk, INPUT);
+    expect(walk.back).toEqual([]);
+    expect(stepBack(walk)).toBe(walk);
+  });
+
+  it('답이 빠지면 기록을 그대로 둔다', () => {
+    let walk = walkFrom(startPlay());
+    while (walk.play.cursor.at === 'line') walk = stepForward(walk);
+    expect(answerWalk(walk, {})).toBe(walk);
+  });
+
+  it('질문 없이 넘어간 장면은 앞 장면 마지막 대사로, 진행 상태까지 되돌아간다', () => {
+    let walk = walkFrom(startPlay());
+    for (let guard = 0; guard < 2000; guard++) {
+      if (walk.play.cursor.at === 'end') break;
+      if (walk.play.cursor.at === 'prompt') {
+        walk = answerWalk(walk, INPUT);
+        continue;
+      }
+      const next = stepForward(walk);
+      if (next.play.cursor.at === 'line' && sceneOf(next) !== sceneOf(walk)) {
+        const back = stepBack(next);
+        expect(back.play).toBe(walk.play);
+        expect(back.play.story.visited).not.toContain(sceneOf(walk));
+        return;
+      }
+      walk = next;
+    }
+    throw new Error('질문 없이 넘어가는 장면이 없다');
   });
 });

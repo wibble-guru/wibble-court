@@ -24,7 +24,18 @@ import type { EvidenceId } from '@/engine/types';
 import type { EvidenceModal as EvidenceModalComponent } from '@/features/evidence/EvidenceModal';
 import { DialogueBox } from './DialogueBox';
 import { PromptPanel } from './PromptPanel';
-import { advance, backdropOf, currentPrompt, submit, visibleLines, type Play } from './runner';
+import {
+  answerWalk,
+  backdropOf,
+  currentPrompt,
+  lineKeyOf,
+  stepBack,
+  stepForward,
+  visibleLines,
+  walkFrom,
+  type Play,
+  type Walk,
+} from './runner';
 import { Emphasis, Typewriter } from './Typewriter';
 import './play.css';
 
@@ -45,13 +56,16 @@ const UI_COPY = { nextLine: '다음 대사', confirm: '기록하기' };
  * - 생각 기록 질문(Q0, M65 …): 기록장 배경 위 종이 한 장 (features/thought)
  * - 왼쪽 위 저울 엠블럼(기록장, features/notebook) + 장면 제목 막대. 기록장이 열려 있는 동안 대사 넘김을 막는다
  * - 왼쪽 위 장면 제목 아래 증거 상자 (features/evidence). 칸·갈매기를 누르면 증거 모달, 떠 있는 동안 대사 넘김을 막는다
+ * - PC 방향키: → 는 누름과 같고 ← 는 이전 대사 (마지막으로 답한 질문 뒤까지, 앞 장면 포함). 돌아간 대사와
+ *   돌아온 뒤 다시 지나는 대사는 타자 효과 없이 전부 보인다 (runner Walk)
  * 바뀔 때마다 이어하기용으로 저장하고, 끝나면 저장을 지운다.
  */
 export function PlayScreen({ start, onEnd }: Props) {
   const saveStory = useStory((s) => s.saveStory);
-  const [play, setPlay] = useState(start);
+  const [walk, setWalk] = useState<Walk>(() => walkFrom(start));
+  const { play } = walk;
   const { cursor } = play;
-  const lineKey = cursor.at === 'line' ? `${cursor.sceneId}:${cursor.index}` : '';
+  const lineKey = lineKeyOf(play);
   /** 끝까지 나타난 대사의 key (타자 효과가 끝났거나 눌러서 건너뜀) */
   const [revealed, setRevealed] = useState('');
   const done = lineKey !== '' && revealed === lineKey;
@@ -101,24 +115,40 @@ export function PlayScreen({ start, onEnd }: Props) {
   const press = useCallback(() => {
     if (!lineKey) return;
     // 메신저가 화면을 차지한 대사는 타자 효과가 없어 한 번에 다음
-    if (epilogue || messengerFull || revealed === lineKey) setPlay(advance);
-    else setRevealed(lineKey);
-  }, [lineKey, revealed, epilogue, messengerFull]);
+    if (!epilogue && !messengerFull && revealed !== lineKey) return setRevealed(lineKey);
+    // ← 로 돌아왔던 길이면 이미 본 대사라 바로 전부
+    if (walk.ahead.length > 0) setRevealed(lineKeyOf(walk.ahead[walk.ahead.length - 1]));
+    setWalk(stepForward(walk));
+  }, [lineKey, revealed, epilogue, messengerFull, walk]);
+
+  /** ← : 이전 대사를 타자 효과 없이 */
+  const back = useCallback(() => {
+    const prev = walk.back[walk.back.length - 1];
+    if (!lineKey || !prev) return;
+    setRevealed(lineKeyOf(prev));
+    setWalk(stepBack(walk));
+  }, [lineKey, walk]);
 
   const reveal = useCallback(() => setRevealed(lineKey), [lineKey]);
 
-  // Enter·Space = 대화창 누름 (버튼·입력에 포커스가 있으면 그쪽이 처리)
+  // Enter·Space = 대화창 누름 (버튼·입력에 포커스가 있으면 그쪽이 처리), → = 누름, ← = 이전 대사
   useEffect(() => {
     if (!lineKey || modalOpen) return;
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      if (e.target instanceof HTMLElement && e.target.closest('button, input')) return;
+      const arrow = e.key === 'ArrowRight' || e.key === 'ArrowLeft';
+      if (!arrow && e.key !== 'Enter' && e.key !== ' ') return;
+      // Alt+← 같은 브라우저 단축키는 그대로 둔다
+      if (arrow && (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)) return;
+      const target = e.target instanceof HTMLElement ? e.target : null;
+      if (target?.closest(arrow ? 'input, textarea' : 'button, input')) return;
       e.preventDefault();
-      if (!e.repeat) press();
+      if (e.repeat) return;
+      if (e.key === 'ArrowLeft') back();
+      else press();
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lineKey, press, modalOpen]);
+  }, [lineKey, press, back, modalOpen]);
 
   // 대사 단계에선 대화창에, 질문 단계에선 질문 제목에 포커스 (키보드·스크린리더가 길을 잃지 않게)
   const panelRef = useRef<HTMLButtonElement>(null);
@@ -164,7 +194,7 @@ export function PlayScreen({ start, onEnd }: Props) {
   }, [hasEvidence, EvidenceModal]);
   const thought = prompt !== null && isThoughtPrompt(prompt);
   const promptKey = prompt && cursor.at === 'prompt' ? `${cursor.sceneId}:${prompt.id}` : '';
-  const onSubmit = (input: AnswerInput) => setPlay((p) => submit(p, input).play);
+  const onSubmit = (input: AnswerInput) => setWalk((w) => answerWalk(w, input));
 
   return (
     <main className="play-screen">
