@@ -6,10 +6,14 @@ import type { Field, Prompt } from '@/engine/types';
 import { cx } from '@/lib/cx';
 import { Emphasis } from '@/features/play/Typewriter';
 import { usePromptInput } from '@/features/play/usePromptInput';
+import type { InkEntry } from './NotebookInk';
 import { NotebookWriting } from './NotebookWriting';
 import { needsConfirm } from './thought';
 import { writtenLines } from './written';
 import './thought.css';
+
+/** 배경 공책 펜 자국 겹 (#131) — PlayScreen 이 이 청크에서 같이 받아 기록장 배경 겹에 놓는다 */
+export { NotebookInk, type InkEntry } from './NotebookInk';
 
 /** 보기 글자가 모두 이만큼 이하로 짧으면 두 칸씩 놓아 시트가 덜 길어지게 한다 (#98) */
 const SHORT_LABEL = 6;
@@ -22,6 +26,8 @@ type Props = {
   confirmLabel: string;
   onSubmit: (input: AnswerInput) => void;
   titleRef?: Ref<HTMLHeadingElement>;
+  /** 공책에 적은 줄을 배경 공책에도 남긴다 (#131) */
+  onInk?: (entry: InkEntry) => void;
 };
 
 /**
@@ -31,7 +37,7 @@ type Props = {
  * 판결(Q10-1)은 두 칸을 같은 모양으로 두고, 고르면 대본의 판결 대사를 보인 뒤 [기록하기]로 확정.
  * 기록하면 종이가 사라지고 배경 공책에 고른 답이 손글씨로 적힌 뒤 넘어간다 (#109, NotebookWriting).
  */
-export function ThoughtRecord({ prompt, confirmLabel, onSubmit, titleRef }: Props) {
+export function ThoughtRecord({ prompt, confirmLabel, onSubmit, titleRef, onInk }: Props) {
   const verdict = needsConfirm(prompt);
   // 기록한 답: 공책에 다 적고 나서 onSubmit 으로 넘긴다
   const [written, setWritten] = useState<AnswerInput | null>(null);
@@ -147,7 +153,12 @@ export function ThoughtRecord({ prompt, confirmLabel, onSubmit, titleRef }: Prop
         )}
       </section>
       {written && (
-        <NotebookWriting lines={writtenLines(prompt, written)} onDone={() => onSubmit(written)} />
+        <NotebookWriting
+          lines={writtenLines(prompt, written)}
+          onDone={() => onSubmit(written)}
+          inkId={prompt.id}
+          onInk={onInk}
+        />
       )}
     </>
   );
