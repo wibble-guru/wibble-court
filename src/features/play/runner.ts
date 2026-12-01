@@ -100,6 +100,43 @@ export function submit(play: Play, input: AnswerInput): { play: Play; missing: s
   return { play: settle({ story: result.state, cursor }), missing: [] };
 }
 
+/** 대사 하나를 가리키는 key (대사 단계가 아니면 '') */
+export function lineKeyOf(play: Play): string {
+  const { cursor } = play;
+  return cursor.at === 'line' ? `${cursor.sceneId}:${cursor.index}` : '';
+}
+
+/**
+ * ←/→ 로 오가는 대사 기록. back 은 지나온 진행, ahead 는 ← 로 되돌아오며 지나친 진행.
+ * 진행 상태를 통째로 쌓으므로 장면을 넘어 돌아가면 그 사이 얻은 증거·방문도 되돌아간다.
+ * 답하면 비운다 (답한 질문 너머로는 못 감). 저장하지 않는다.
+ */
+export type Walk = { play: Play; back: Play[]; ahead: Play[] };
+
+export function walkFrom(play: Play): Walk {
+  return { play, back: [], ahead: [] };
+}
+
+/** 다음 대사 (대사 단계가 아니면 그대로). ← 로 돌아왔던 길이면 그 진행을 다시 쓴다 */
+export function stepForward(walk: Walk): Walk {
+  if (walk.play.cursor.at !== 'line') return walk;
+  const next = walk.ahead.at(-1) ?? advance(walk.play);
+  return { play: next, back: [...walk.back, walk.play], ahead: walk.ahead.slice(0, -1) };
+}
+
+/** 이전 대사 (대사 단계에서, 지나온 대사가 있을 때만) */
+export function stepBack(walk: Walk): Walk {
+  const prev = walk.back.at(-1);
+  if (walk.play.cursor.at !== 'line' || !prev) return walk;
+  return { play: prev, back: walk.back.slice(0, -1), ahead: [...walk.ahead, walk.play] };
+}
+
+/** 질문에 답한다. 넘어가면 기록을 비우고, 빠진 항목이 있으면 그대로 */
+export function answerWalk(walk: Walk, input: AnswerInput): Walk {
+  const { play } = submit(walk.play, input);
+  return play === walk.play ? walk : walkFrom(play);
+}
+
 /** 고르는 즉시 기록해도 되는 질문인가 (선택 항목 하나뿐). 슬라이더가 섞이면 확정 버튼으로 */
 export function isSingleChoice(prompt: Prompt): boolean {
   return prompt.fields.length === 1 && prompt.fields[0].kind === 'choice';
