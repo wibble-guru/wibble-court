@@ -21,8 +21,8 @@ for (const src of [PAGE_SRC, PEN_SRC]) new Image().src = src;
 const RULE_FIRST = 11.33;
 const RULE_STEP = 4.232;
 const RULES = 20;
-const TEXT_LEFT = 9.5;
-const TEXT_RIGHT = 93;
+const TEXT_LEFT = 8.5;
+const TEXT_RIGHT = 91.5;
 /** 손글씨 폰트(나눔손글씨 펜) 세로 값 (em): 줄 상자 안 기준선 = ascent */
 const FONT_ASCENT = 0.8;
 const FONT_DESCENT = 0.2;
@@ -112,20 +112,44 @@ function jitter(n: number, k: number): number {
   return (Math.sin(n * 12.9898 + k * 78.233) * 43758.5453) % 1;
 }
 
-/** ~~~ 물결 줄 (길이 len, 반 주기 half, 높이 amp). 굽이마다 높이를 조금씩 다르게 — 손으로 그은 느낌 */
-function wavePath(len: number, half: number, amp: number, mid: number, seed: number): string {
-  const n = Math.max(2, Math.round(len / half));
-  const step = len / n;
-  let d = `M0 ${mid.toFixed(1)}`;
-  for (let i = 0; i < n; i++) {
-    const up = i % 2 === 0 ? -1 : 1;
-    const h = amp * 2 * (0.75 + 0.25 * Math.abs(jitter(seed * 31 + i, 1)));
-    d += ` Q${(step * (i + 0.5)).toFixed(1)} ${(mid + up * h).toFixed(1)} ${(step * (i + 1)).toFixed(1)} ${mid.toFixed(1)}`;
-  }
-  return d;
+/**
+ * ~~~ 물결 줄 (#131). 낱말마다 펜을 대고 떼며, 굽이의 폭·높이와 기준선이 조금씩 흔들린다 — 멀리서 본 흘림 글씨.
+ * words 는 줄 안 낱말 자리 (x, 폭), unit 은 괘선 간격, mid 는 기준선 높이. 같은 줄은 늘 같은 모양 (jitter)
+ */
+function wavePath(words: Word[], unit: number, mid: number, seed: number): string {
+  const f = (v: number) => v.toFixed(1);
+  return words
+    .map((word, wi) => {
+      const r = (i: number, k: number) => jitter(seed * 131 + wi * 17 + i, k);
+      const pts: Point[] = [];
+      let x = word.x;
+      const end = word.x + Math.max(word.w, unit * 0.6);
+      for (let i = 0; x < end; i++) {
+        pts.push([
+          x,
+          mid + unit * 0.06 * Math.sin((x / unit) * 0.9 + seed) + unit * 0.03 * r(i, 3),
+        ]);
+        x += unit * (0.34 + 0.16 * Math.abs(r(i, 1)));
+      }
+      pts.push([end, mid]);
+      let d = `M${f(pts[0][0])} ${f(pts[0][1])}`;
+      for (let i = 1; i < pts.length; i++) {
+        const [x0, y0] = pts[i - 1];
+        const [x1, y1] = pts[i];
+        // 굽이: 위로 높게 · 아래로 얕게 번갈아 (글자 몸통과 이음 획)
+        const up = i % 2 === 1;
+        const h = unit * (up ? 0.3 + 0.22 * Math.abs(r(i, 2)) : 0.1 + 0.12 * Math.abs(r(i, 4)));
+        const cy = (y0 + y1) / 2 + (up ? -h * 2 : h * 2);
+        const cx = (x0 + x1) / 2 + (up ? unit * 0.05 : 0);
+        d += ` Q${f(cx)} ${f(cy)} ${f(x1)} ${f(y1)}`;
+      }
+      return d;
+    })
+    .join(' ');
 }
 
-type Row = { text: string; width: number };
+type Word = { x: number; w: number };
+type Row = { text: string; width: number; words: Word[] };
 
 /** 글을 실제 글자 폭으로 재어 화면 줄을 나눈다 (줄마다 펜이 한 번씩 지나간다). 낱말 안에서는 줄을 바꾸지 않는다 */
 function wrap(lines: string[], font: number, max: number): Row[] {
@@ -135,17 +159,25 @@ function wrap(lines: string[], font: number, max: number): Row[] {
     ctx.font = `${font}px ${FONT}, sans-serif`;
     return ctx.measureText(t).width;
   };
+  const toRow = (words: string[]): Row => ({
+    text: words.join(' '),
+    width: measure(words.join(' ')),
+    words: words.map((word, i) => ({
+      x: i ? measure(words.slice(0, i).join(' ') + ' ') : 0,
+      w: measure(word),
+    })),
+  });
   const rows: Row[] = [];
   for (const line of lines) {
     let row: string[] = [];
     for (const word of line.split(' ')) {
       const next = [...row, word];
       if (row.length && measure(next.join(' ')) > max) {
-        rows.push({ text: row.join(' '), width: measure(row.join(' ')) });
+        rows.push(toRow(row));
         row = [word];
       } else row = next;
     }
-    rows.push({ text: row.join(' '), width: measure(row.join(' ')) });
+    rows.push(toRow(row));
   }
   return rows;
 }
@@ -303,16 +335,19 @@ export function NotebookWriting({ lines, onDone }: Props) {
   const bookRow = book ? book.eh / BOOK_RULES : 0;
   const bookRows = book
     ? rows.slice(0, (BOOK_RULES - BOOK_FIRST) / BOOK_STEP + 1).map((row, n) => {
-        const len = Math.max(bookRow, book.ew * (1 - BOOK_MARGIN * 2) * (row.width / maxWidth));
-        const amp = bookRow * 0.3;
-        const stroke = bookRow * 0.16;
-        const box = amp * 4 + stroke * 2;
+        // 클로즈업 글줄의 낱말 자리를 공책 면 폭에 맞춰 줄인다
+        const scale = (book.ew * (1 - BOOK_MARGIN * 2)) / maxWidth;
+        const words = row.words.map((w) => ({ x: w.x * scale, w: w.w * scale }));
+        const len = Math.max(bookRow, row.width * scale);
+        const stroke = bookRow * 0.11;
+        const top = bookRow * 1.3; // 기준선 위로 굽이가 올라가는 여유
+        const box = top + bookRow * 0.5;
         return {
           len,
           box,
           stroke,
-          y: bookRow * (BOOK_FIRST + BOOK_STEP * n) - bookRow * 0.45 - box / 2,
-          d: wavePath(len, bookRow * 0.55, amp, box / 2, n + 1),
+          y: bookRow * (BOOK_FIRST + BOOK_STEP * n) - bookRow * 0.08 - top,
+          d: wavePath(words, bookRow, top, n + 1),
         };
       })
     : [];
@@ -333,7 +368,7 @@ export function NotebookWriting({ lines, onDone }: Props) {
     <button
       ref={buttonRef}
       type="button"
-      className={`notebook-closeup${leaving ? 'is-leaving' : ''}`}
+      className={leaving ? 'notebook-closeup is-leaving' : 'notebook-closeup'}
       onClick={finish}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
