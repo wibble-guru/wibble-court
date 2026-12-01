@@ -367,11 +367,11 @@
   background: rgb(8 7 6 / 0.4);
 }
 
-/* 배경(L-08) 공책 면에 생기는 물결 줄 (#131). 면 상자를 matrix3d 로 공책에 눕힌다 */
-.notebook-book {
+/* 배경(L-08) 공책 면에 남는 펜 자국 (#131, NotebookInk). 기록장 배경 겹 안에서 면 상자를 matrix3d 로 공책에 눕힌다 */
+.notebook-ink {
   position: absolute;
-  width: 0;
-  height: 0;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 

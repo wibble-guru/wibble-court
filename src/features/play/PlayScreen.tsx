@@ -14,7 +14,11 @@ import { Epilogue } from '@/features/epilogue/Epilogue';
 import { Notebook } from '@/features/notebook/Notebook';
 import { loadResult } from '@/features/result/load';
 import { isThoughtPrompt } from '@/features/thought/thought';
-import type { ThoughtRecord as ThoughtRecordComponent } from '@/features/thought/ThoughtRecord';
+import type {
+  InkEntry,
+  NotebookInk as NotebookInkComponent,
+  ThoughtRecord as ThoughtRecordComponent,
+} from '@/features/thought/ThoughtRecord';
 import type { PeopleData } from '@/components/SceneBackground';
 import { cx } from '@/lib/cx';
 import { preloadBackground, preloadImage } from '@/lib/preload';
@@ -76,12 +80,20 @@ export function PlayScreen({ start, onEnd }: Props) {
   const modalOpen = notebookOpen || evidenceView !== null;
   /** 증거 모달은 별도 청크 (본편 번들 50KB 한도, 계획서 71) — 첫 증거가 생기면 미리 받아 둔다 */
   const [EvidenceModal, setEvidenceModal] = useState<typeof EvidenceModalComponent | null>(null);
+  /** 배경 공책 펜 자국 (#131): 생각 기록마다 쌓이고, 기록장 배경이 사라진 뒤 지운다 */
+  const [NotebookInk, setNotebookInk] = useState<typeof NotebookInkComponent | null>(null);
+  const [ink, setInk] = useState<InkEntry[]>([]);
+  const addInk = useCallback(
+    (entry: InkEntry) => setInk((list) => [...list.filter((e) => e.id !== entry.id), entry]),
+    [],
+  );
   /** 생각 기록 시트도 별도 청크 (#98, 본편 번들 50KB 한도) — 플레이 화면에 들어오면 바로 받아 둔다 */
   const [ThoughtRecord, setThoughtRecord] = useState<typeof ThoughtRecordComponent | null>(null);
   useEffect(() => {
-    void import('@/features/thought/ThoughtRecord').then((m) =>
-      setThoughtRecord(() => m.ThoughtRecord),
-    );
+    void import('@/features/thought/ThoughtRecord').then((m) => {
+      setThoughtRecord(() => m.ThoughtRecord);
+      setNotebookInk(() => m.NotebookInk);
+    });
   }, []);
   /** 배경 속 픽셀 인물 겹도 별도 청크 (#105, 본편 번들 50KB 한도) — 플레이 화면에 들어오면 바로 받는다 */
   const [people, setPeople] = useState<PeopleData | null>(null);
@@ -193,6 +205,12 @@ export function PlayScreen({ start, onEnd }: Props) {
     );
   }, [hasEvidence, EvidenceModal]);
   const thought = prompt !== null && isThoughtPrompt(prompt);
+  // 기록장 배경이 사라지고(0.6s) 나면 펜 자국을 지운다. 생각 기록이 이어지면 남겨 둔다
+  useEffect(() => {
+    if (thought) return;
+    const clear = setTimeout(() => setInk([]), 700);
+    return () => clearTimeout(clear);
+  }, [thought]);
   const promptKey = prompt && cursor.at === 'prompt' ? `${cursor.sceneId}:${prompt.id}` : '';
   const onSubmit = (input: AnswerInput) => setWalk((w) => answerWalk(w, input));
 
@@ -202,6 +220,7 @@ export function PlayScreen({ start, onEnd }: Props) {
       {/* 생각 기록 질문 동안 재판장 기록장(L-08)이 법정 위로 페이드. 이어지는 생각 기록 사이에는 깜빡이지 않는다 */}
       <div className={cx('scene-layer notebook-layer', thought && 'is-on')} aria-hidden="true">
         <SceneBackground id="L-08_judge-notebook" people={people} />
+        {NotebookInk && ink.length > 0 && <NotebookInk entries={ink} />}
       </div>
 
       {/* 메신저가 무대를 차지하는 동안 뒤 장면을 흐리게 (계획서 78) */}
@@ -239,6 +258,7 @@ export function PlayScreen({ start, onEnd }: Props) {
             confirmLabel={UI_COPY.confirm}
             onSubmit={onSubmit}
             titleRef={titleRef}
+            onInk={addInk}
           />
         )}
 
