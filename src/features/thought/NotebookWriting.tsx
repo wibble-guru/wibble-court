@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { PORTRAIT_MEDIA, bgFocus, bgPortrait } from '@/data/assets';
 
 const BASE = import.meta.env.BASE_URL;
 const PAGE_SRC = `${BASE}assets/ui/notebook-page.webp`;
@@ -29,15 +30,100 @@ const FONT_DESCENT = 0.2;
 const PEN_TIP = [0, 0.9966];
 const PEN_SIZE = 0.42;
 
-/** 펜 속도: 한 줄을 쓰는 시간(짧은 줄 ~ 꽉 찬 줄), 줄을 옮기는 시간, 종이가 다가온 뒤 시작, 다 쓴 뒤 머무는 시간, 물러나는 시간 (ms) */
+/** 펜 속도: 한 줄을 쓰는 시간(짧은 줄 ~ 꽉 찬 줄), 줄을 옮기는 시간, 펜이 종이 밖에서 들어와 첫 줄 위에 오기까지, 다 쓴 뒤 머무는 시간(펜이 빠지는 시간 포함), 물러나는 시간 (ms) */
 const WRITE_MIN = 350;
 const WRITE_FULL = 750;
 const MOVE = 170;
-const START = 420;
-const HOLD = 800;
+const START = 560;
+const HOLD = 1000;
 const LEAVE = 300;
 /** 글줄이 드러나는 속도 곡선 — 펜도 같은 곡선으로 움직여 펜 끝과 글씨가 맞는다 (thought.css 와 같은 값) */
 const WRITE_EASE = 'cubic-bezier(0.4, 0.1, 0.4, 1)';
+
+/** 펜 속도 (#131): 종이 밖에서 들어오는 시간은 START 안, 다 쓰고 들어 올리는 시간, 종이 밖으로 빠지는 시간 (ms) */
+const LIFT = 180;
+const EXIT = 420;
+/** 손으로 쓰는 떨림: 펜 끝이 한 번 까딱이는 간격(ms), 높이(괘선 간격 대비), 펜대 기울기(도) */
+const STROKE = 85;
+const BOB = 0.22;
+const TILT = 3;
+
+/**
+ * 배경(L-08) 책상 위 공책 왼쪽 면 (#123 에서 잰 값, #131 에서 다시 씀). 배경 그림 크기 대비 %
+ * [첫 괘선 왼쪽 끝, 첫 괘선 오른쪽 끝, 마지막 괘선 오른쪽 끝, 마지막 괘선 왼쪽 끝]. 그 사이 18칸 (원근은 matrix3d 가 맡는다)
+ */
+type Point = [number, number];
+type Quad = [Point, Point, Point, Point];
+const BG = 'L-08_judge-notebook';
+const PAGE: Record<'landscape' | 'portrait', Quad> = {
+  landscape: [[26.03, 56.85], [42.56, 55.14], [42.43, 78.27], [20.3, 80.68]],
+  portrait: [[23.73, 60.52], [44.46, 60.16], [44.46, 72.33], [15.59, 73.09]],
+}; // prettier-ignore
+/** L-08 그림 비율 (가로 1920×1081, 세로 941×1671). data/scene-people 를 불러오면 본편이 그 청크를 같이 챙겨 커져서 여기 둔다 */
+const LANDSCAPE_RATIO = 1920 / 1081;
+const PORTRAIT_RATIO = 941 / 1671;
+const BOOK_RULES = 18;
+/** 배경 공책 물결 줄: 한 줄은 괘선 두 칸, 셋째 괘선부터. 왼쪽·오른쪽 여백 (면 폭 대비) */
+const BOOK_FIRST = 2;
+const BOOK_STEP = 2;
+const BOOK_MARGIN = 0.05;
+
+/** 정사각형 → 사각형 네 점 원근 변환 (Heckbert). ew × eh px 상자를 공책 면(W × H px 틀 기준)에 눕히는 matrix3d */
+function pageMatrix(quad: Quad, W: number, H: number, ew: number, eh: number): string {
+  const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = quad.map(([x, y]) => [x / 100, y / 100]);
+  const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3; // prettier-ignore
+  const dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3; // prettier-ignore
+  const den = dx1 * dy2 - dx2 * dy1;
+  const g = (dx3 * dy2 - dx2 * dy3) / den;
+  const h = (dx1 * dy3 - dx3 * dy1) / den;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3; // prettier-ignore
+  const d = y1 - y0 + g * y1, e = y3 - y0 + h * y3; // prettier-ignore
+  const m = [W * a / ew, H * d / ew, 0, g / ew, W * b / eh, H * e / eh, 0, h / eh, 0, 0, 1, 0, W * x0, H * y0, 0, 1]; // prettier-ignore
+  return `matrix3d(${m.map((v) => +v.toFixed(6)).join(',')})`;
+}
+
+/** 지금 화면에서 L-08 그림이 깔린 틀 (SceneBackground 의 cover 와 같은 크기·자리). 기록장 배경 겹(.notebook-layer)으로 잰다 */
+function bookLayout() {
+  const host = document.querySelector('.notebook-layer')?.getBoundingClientRect();
+  const vw = host?.width || window.innerWidth;
+  const vh = host?.height || window.innerHeight;
+  const portrait = bgPortrait(BG);
+  const vertical = portrait !== null && window.matchMedia(PORTRAIT_MEDIA).matches;
+  const ar = vertical ? PORTRAIT_RATIO : LANDSCAPE_RATIO;
+  const [fx = '50', fy = '50'] = (vertical && portrait ? portrait.focus : bgFocus(BG)).split(' ');
+  const W = Math.max(vw, vh * ar);
+  const H = Math.max(vh, vw / ar);
+  const quad = PAGE[vertical ? 'portrait' : 'landscape'];
+  const [[x0, y0], [x1, y1], , [x3, y3]] = quad;
+  // 상자 크기 = 면의 윗변·왼변 길이 (px) → 물결 줄이 화면에서 거의 같은 크기로 보인다
+  const ew = Math.hypot(((x1 - x0) * W) / 100, ((y1 - y0) * H) / 100);
+  const eh = Math.hypot(((x3 - x0) * W) / 100, ((y3 - y0) * H) / 100);
+  return {
+    left: (host?.left ?? 0) + (vw - W) * (parseFloat(fx) / 100),
+    top: (host?.top ?? 0) + (vh - H) * (parseFloat(fy) / 100),
+    ew,
+    eh,
+    matrix: pageMatrix(quad, W, H, ew, eh),
+  };
+}
+
+/** 매번 같은 값이 나오는 작은 흔들림 (-1 ~ 1) */
+function jitter(n: number, k: number): number {
+  return (Math.sin(n * 12.9898 + k * 78.233) * 43758.5453) % 1;
+}
+
+/** ~~~ 물결 줄 (길이 len, 반 주기 half, 높이 amp). 굽이마다 높이를 조금씩 다르게 — 손으로 그은 느낌 */
+function wavePath(len: number, half: number, amp: number, mid: number, seed: number): string {
+  const n = Math.max(2, Math.round(len / half));
+  const step = len / n;
+  let d = `M0 ${mid.toFixed(1)}`;
+  for (let i = 0; i < n; i++) {
+    const up = i % 2 === 0 ? -1 : 1;
+    const h = amp * 2 * (0.75 + 0.25 * Math.abs(jitter(seed * 31 + i, 1)));
+    d += ` Q${(step * (i + 0.5)).toFixed(1)} ${(mid + up * h).toFixed(1)} ${(step * (i + 1)).toFixed(1)} ${mid.toFixed(1)}`;
+  }
+  return d;
+}
 
 type Row = { text: string; width: number };
 
@@ -77,7 +163,8 @@ export function NotebookWriting({ lines, onDone }: Props) {
   const doneRef = useRef(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
-  const penRef = useRef<HTMLImageElement>(null);
+  const penRef = useRef<HTMLSpanElement>(null);
+  const nibRef = useRef<HTMLImageElement>(null);
   const [size, setSize] = useState(0); // 종이 폭 (px)
   const [leaving, setLeaving] = useState(false);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -120,36 +207,115 @@ export function NotebookWriting({ lines, onDone }: Props) {
   );
   const total = begin + writes.reduce((sum, d) => sum + MOVE + d, 0);
 
-  // 펜: 줄마다 처음으로 옮겼다가 같은 시간·같은 곡선으로 줄 끝까지. 다 쓰면 살짝 들어 올린다
+  // 펜 (#131): 바깥 겹은 줄을 따라 옮기고, 안쪽 겹은 펜 끝을 축으로 글자마다 까딱이며 기운다 (둘 다 transform, 같은 길이).
+  // 종이 오른쪽 아래 밖에서 들어와 첫 줄에 내려앉고, 줄을 바꿀 땐 살짝 들었다 놓고, 다 쓰면 들어 올려 다시 밖으로
   const rowsKey = rows.map((r) => r.text).join('\n');
   useEffect(() => {
     const pen = penRef.current;
-    if (!pen || !rows.length) return;
+    const nib = nibRef.current;
+    if (!pen || !nib || !rows.length) return;
     const penSize = size * PEN_SIZE;
     const at = (x: number, y: number, lift = 0) =>
       `translate(${x - PEN_TIP[0] * penSize + lift}px, ${y - PEN_TIP[1] * penSize - lift}px)`;
     const end = rows.length - 1;
     const lastX = left + rows[end].width;
+    // 손이 있는 오른쪽 아래, 종이 밖. 들어오며 나타나고 빠지며 사라진다 (opacity)
+    const away = (y: number) => at(size * 1.15, y + height * 0.22, rule * 2);
     if (reduced) {
       pen.style.transform = at(lastX, ruleY(end + 1), rule * 0.6);
       return;
     }
-    const span = total + 260;
-    const frames: Keyframe[] = [{ transform: at(left - rule, ruleY(1), rule * 1.4), offset: 0 }];
+    const span = total + LIFT + EXIT;
+    const o = (t: number) => Math.min(1, t / span);
+    const frames: Keyframe[] = [
+      {
+        transform: away(ruleY(1)),
+        opacity: 0,
+        offset: 0,
+        easing: 'cubic-bezier(0.2, 0.6, 0.3, 1)',
+      },
+      {
+        transform: at(left, ruleY(1), rule * 1.2),
+        opacity: 1,
+        offset: o(START),
+        easing: 'ease-in-out',
+      },
+    ];
     rows.forEach((row, n) => {
       const y = ruleY(n + 1);
+      if (n > 0) {
+        // 줄 끝 → 다음 줄 처음: 가운데에서 살짝 들어 올림
+        const prev = rows[n - 1];
+        frames.push({
+          transform: at((left + prev.width + left) / 2, (ruleY(n) + y) / 2, rule * 0.7),
+          offset: o(starts[n] - MOVE / 2),
+          easing: 'ease-in-out',
+        });
+      }
+      frames.push({ transform: at(left, y), offset: o(starts[n]), easing: WRITE_EASE });
       frames.push({
-        transform: at(left, y),
-        offset: (starts[n] - MOVE) / span,
-        easing: 'ease-in-out',
+        transform: at(left + row.width, y),
+        offset: o(starts[n] + writes[n]),
+        easing: 'ease-out',
       });
-      frames.push({ transform: at(left, y), offset: starts[n] / span, easing: WRITE_EASE });
-      frames.push({ transform: at(left + row.width, y), offset: (starts[n] + writes[n]) / span });
     });
-    frames.push({ transform: at(lastX, ruleY(end + 1), rule * 0.6), offset: 1 });
-    const animation = pen.animate(frames, { duration: span, fill: 'forwards' });
-    return () => animation.cancel();
+    frames.push({
+      transform: at(lastX, ruleY(end + 1), rule * 0.8),
+      opacity: 1,
+      offset: o(total + LIFT),
+      easing: 'cubic-bezier(0.5, 0, 0.8, 0.4)',
+    });
+    frames.push({ transform: away(ruleY(end + 1)), opacity: 0, offset: 1 });
+
+    // 안쪽 겹: 쓰는 동안 STROKE 마다 펜 끝이 위·아래로, 펜대가 좌우로 조금. 줄을 쓰는 동안 손목이 돌아 펜대가 점점 오른쪽으로 기운다
+    const bob = rule * BOB;
+    const wiggle: Keyframe[] = [{ transform: 'none', offset: 0 }];
+    rows.forEach((_, n) => {
+      const count = Math.max(4, Math.round(writes[n] / STROKE));
+      for (let i = 0; i <= count; i++) {
+        const p = i / count;
+        const base = -TILT * 0.6 + TILT * 1.4 * p;
+        const r = jitter(n * 17 + i, 2);
+        const edge = i === 0 || i === count;
+        const up = i % 2 === 1;
+        const dy = edge ? 0 : up ? -bob * (0.7 + 0.3 * Math.abs(r)) : bob * 0.25;
+        const dx = edge ? 0 : up ? bob * 0.35 : -bob * 0.15;
+        const tilt = base + (edge ? 0 : up ? -TILT * 0.5 : TILT * 0.3 * r);
+        wiggle.push({
+          transform: `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) rotate(${tilt.toFixed(2)}deg)`,
+          offset: o(starts[n] + writes[n] * p),
+          easing: 'ease-in-out',
+        });
+      }
+    });
+    wiggle.push({ transform: 'none', offset: o(total + LIFT) });
+    wiggle.push({ transform: 'none', offset: 1 });
+    const moving = pen.animate(frames, { duration: span, fill: 'forwards' });
+    const writing = nib.animate(wiggle, { duration: span, fill: 'forwards' });
+    return () => {
+      moving.cancel();
+      writing.cancel();
+    };
   }, [size, rowsKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 배경 공책 면 (#131): 클로즈업 글줄과 같은 시작·길이·곡선으로 물결 줄이 왼쪽부터 생긴다
+  const book = size ? bookLayout() : null;
+  const bookRow = book ? book.eh / BOOK_RULES : 0;
+  const bookRows = book
+    ? rows.slice(0, (BOOK_RULES - BOOK_FIRST) / BOOK_STEP + 1).map((row, n) => {
+        const len = Math.max(bookRow, book.ew * (1 - BOOK_MARGIN * 2) * (row.width / maxWidth));
+        const amp = bookRow * 0.3;
+        const stroke = bookRow * 0.16;
+        const box = amp * 4 + stroke * 2;
+        return {
+          len,
+          box,
+          stroke,
+          y: bookRow * (BOOK_FIRST + BOOK_STEP * n) - bookRow * 0.45 - box / 2,
+          d: wavePath(len, bookRow * 0.55, amp, box / 2, n + 1),
+        };
+      })
+    : [];
 
   // 다 쓰고 머문 뒤 물러나고 넘어간다
   const ready = size > 0;
@@ -176,6 +342,45 @@ export function NotebookWriting({ lines, onDone }: Props) {
         }
       }}
     >
+      {book && (
+        <div
+          className="notebook-book"
+          style={{ left: `${book.left}px`, top: `${book.top}px` }}
+          aria-hidden="true"
+        >
+          <div
+            className="notebook-book-page"
+            style={{ width: `${book.ew}px`, height: `${book.eh}px`, transform: book.matrix }}
+          >
+            {bookRows.map((r, n) => (
+              <span
+                key={n}
+                className="notebook-book-line"
+                style={{
+                  left: `${book.ew * BOOK_MARGIN}px`,
+                  top: `${r.y}px`,
+                  '--d': `${writes[n]}ms`,
+                  '--t': `${starts[n]}ms`,
+                }}
+              >
+                <span className="notebook-text-window">
+                  <span className="notebook-text-ink">
+                    <svg width={r.len + r.stroke} height={r.box} aria-hidden="true">
+                      <path
+                        d={r.d}
+                        transform={`translate(${r.stroke / 2} 0)`}
+                        strokeWidth={r.stroke}
+                      />
+                    </svg>
+                  </span>
+                </span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      {/* 배경 공책 물결 줄도 같이 어둡게 — 물결 위에 깐다 */}
+      <span className="notebook-dim" aria-hidden="true" />
       <div ref={paperRef} className="notebook-paper">
         <img className="notebook-paper-img" src={PAGE_SRC} alt="" draggable={false} />
         <span
@@ -202,14 +407,13 @@ export function NotebookWriting({ lines, onDone }: Props) {
           {/* 보조기기용: 잘린 줄 없이 고른 답 전체 */}
           <span className="sr-only">{lines.join(' ')}</span>
         </span>
-        <img
+        <span
           ref={penRef}
           className="notebook-pen"
-          src={PEN_SRC}
-          alt=""
-          draggable={false}
           style={{ width: `${size * PEN_SIZE}px`, height: `${size * PEN_SIZE}px` }}
-        />
+        >
+          <img ref={nibRef} className="notebook-pen-img" src={PEN_SRC} alt="" draggable={false} />
+        </span>
       </div>
     </button>
   );

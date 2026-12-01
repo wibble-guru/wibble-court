@@ -344,11 +344,12 @@
   inset: 0;
   z-index: 5;
   display: grid;
-  place-items: center;
+  /* 배경 공책이 보이게 (#131): 가로 화면은 오른쪽, 세로 화면은 위쪽 */
+  place-items: center end;
   margin: 0;
-  padding: 0;
+  padding: 0 6vw 0 0;
   border: 0;
-  background: rgb(8 7 6 / 0.55);
+  background: none;
   cursor: pointer;
   outline: none;
   animation: closeup-in 0.35s ease-out both;
@@ -359,10 +360,52 @@
   transition: opacity 0.3s ease-in;
 }
 
-/* 공책 한 면 (2:3). 세로 화면은 폭에, 가로 화면은 높이에 맞춘다 */
+/* 클로즈업 아래 배경 어둡게. 배경 공책 물결 줄 위에 깔려 같이 어두워진다 */
+.notebook-dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(8 7 6 / 0.4);
+}
+
+/* 배경(L-08) 공책 면에 생기는 물결 줄 (#131). 면 상자를 matrix3d 로 공책에 눕힌다 */
+.notebook-book {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.notebook-book-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.notebook-book-line {
+  position: absolute;
+  line-height: 0;
+}
+
+.notebook-book-line svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: #1b2038;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+}
+
+.notebook-book-line .notebook-text-ink {
+  padding: 0;
+}
+
+/* 공책 한 면 (2:3). 가로 화면은 높이에(배경 공책 자리는 비우게 폭 46vw 까지), 세로 화면은 아래 배경 공책을 비우게 화면 위쪽 절반쯤 */
 .notebook-paper {
   position: relative;
-  width: min(92vw, calc(88vh * 2 / 3));
+  width: min(46vw, calc(88vh * 2 / 3));
   aspect-ratio: 2 / 3;
   box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
   animation: paper-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -409,6 +452,25 @@
   left: 0;
   pointer-events: none;
   filter: drop-shadow(-6px 10px 6px rgb(0 0 0 / 0.35));
+}
+
+/* 안쪽 겹: 펜 끝(왼쪽 아래)을 축으로 까딱이고 기운다 */
+.notebook-pen-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 99.66%;
+}
+
+/* 세로 화면 (data/assets PORTRAIT_MEDIA 와 같은 값) */
+@media (max-aspect-ratio: 4/5) {
+  .notebook-closeup {
+    place-items: start center;
+    padding: 4vh 0 0;
+  }
+  .notebook-paper {
+    width: min(92vw, calc(52vh * 2 / 3));
+  }
 }
 
 @keyframes closeup-in {
