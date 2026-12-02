@@ -114,8 +114,27 @@ const ICON_IDS: IconId[] = [
   'I-10_message-phone',
 ];
 
+/**
+ * 증거 모달에서 기록을 얹는 물건 그림 (계획서 153, imggen). 배경은 투명.
+ * screen = 글이 들어갈 화면·종이 부분, 그림 크기 대비 % [위, 오른쪽, 아래, 왼쪽]
+ */
+export type EvidenceObject = 'recorder' | 'phone' | 'laptop' | 'paper';
+
+export const EVIDENCE_OBJECTS: Record<
+  EvidenceObject,
+  { w: number; h: number; screen: [number, number, number, number] }
+> = {
+  recorder: { w: 593, h: 1000, screen: [20.2, 11.49, 32.07, 10.92] },
+  phone: { w: 489, h: 1000, screen: [4.58, 6.34, 5.29, 6.34] },
+  laptop: { w: 1200, h: 672, screen: [4.46, 8.25, 10.16, 8.32] },
+  paper: { w: 687, h: 1000, screen: [21, 11, 7, 11] }, // 종이: 클립 아래 여백
+};
+
+export const evidenceObjectSrc = (id: EvidenceObject) => `${BASE}assets/evidence/${id}.webp`;
+
 /** 미리 받을 그림 (UI 는 CSS 로 그려서 그림이 없다 — 계획서 83) */
 export const UI_IMAGES = [
   ...CHARACTER_IDS.map((id) => portraitSrc(id)), // 기본 그림만. 포즈는 장면마다 (line-poses)
   ...ICON_IDS.map(iconSrc),
+  ...(Object.keys(EVIDENCE_OBJECTS) as EvidenceObject[]).map(evidenceObjectSrc),
 ];
