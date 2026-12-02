@@ -14,15 +14,15 @@ type ScenePeople = { landscape: PersonSprite[]; portrait?: PersonSprite[] };
 export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   'L-01_court': {
     landscape: [
+      { who: 'clerk', box: [44.43, 45.24, 12.29, 15.82] },
       { who: 'judge', box: [45.75, 32.94, 8.37, 13.81] },
-      { who: 'clerk', box: [46.95, 47.82, 7.48, 12.54] },
       { who: 'prosecutor', box: [19.44, 50.8, 7.18, 12.75] },
       { who: 'defense', box: [71.77, 51.54, 6.88, 12.22] },
       { who: 'defendant', box: [78.59, 49.12, 10.52, 18.69] },
     ],
     portrait: [
+      { who: 'clerk', box: [39.74, 39.41, 21.04, 7.48] },
       { who: 'judge', box: [43.04, 31.4, 13.81, 8.19] },
-      { who: 'clerk', box: [44.63, 41.57, 11.16, 7.36] },
       { who: 'prosecutor', box: [15.41, 45.45, 13.28, 8.37] },
       { who: 'defense', box: [70.14, 46.95, 11.16, 7.18] },
       { who: 'defendant', box: [77.05, 45.87, 19.23, 10.83] },
@@ -57,7 +57,7 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   },
   'E-02_statements': {
     landscape: [
-      { who: 'clerk', box: [11.96, 16.47, 7.18, 13.82] },
+      { who: 'clerk', box: [10.89, 22.11, 6.04, 9.44] },
       { who: 'han-yura', box: [37.08, 14.35, 7.18, 13.07] },
       { who: 'defense', box: [56.52, 16.47, 6.58, 13.07] },
       { who: 'defendant', box: [61.25, 15.17, 10.63, 18.87] },
@@ -65,21 +65,21 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   },
   'E-05_sealed-statement': {
     landscape: [
-      { who: 'clerk', box: [19.86, 12.65, 5.74, 10.95] },
+      { who: 'clerk', box: [18.65, 15.36, 5.42, 9.44] },
       { who: 'defense', box: [55.38, 12.65, 5.2, 10.41] },
       { who: 'defendant', box: [59.11, 11.56, 8.49, 15.08] },
     ],
   },
   'E-06_printed-capture': {
     landscape: [
-      { who: 'clerk', box: [11.96, 16.58, 7.3, 12.54] },
+      { who: 'clerk', box: [12.34, 19.06, 6.3, 11.93] },
       { who: 'defense', box: [57.3, 16.58, 6.7, 12.54] },
       { who: 'defendant', box: [62.4, 15.26, 10.21, 18.13] },
     ],
   },
   'E-14_investigation-docs': {
     landscape: [
-      { who: 'clerk', box: [11.96, 16.47, 7.18, 13.82] },
+      { who: 'clerk', box: [10.63, 19.43, 6.25, 11.84] },
       { who: 'defense', box: [56.52, 16.47, 6.58, 13.07] },
       { who: 'defendant', box: [61.25, 15.17, 10.63, 18.87] },
     ],
