@@ -124,10 +124,10 @@ export const EVIDENCE_OBJECTS: Record<
   EvidenceObject,
   { w: number; h: number; screen: [number, number, number, number] }
 > = {
-  recorder: { w: 593, h: 1000, screen: [20.2, 11.49, 32.07, 10.92] },
-  phone: { w: 489, h: 1000, screen: [4.58, 6.34, 5.29, 6.34] },
-  laptop: { w: 1200, h: 672, screen: [4.46, 8.25, 10.16, 8.32] },
-  paper: { w: 687, h: 1000, screen: [21, 11, 7, 11] }, // 종이: 클립 아래 여백
+  recorder: { w: 557, h: 1000, screen: [25.47, 12.34, 30.08, 12.48] },
+  phone: { w: 498, h: 1000, screen: [6.93, 13.11, 9.17, 12.98] },
+  laptop: { w: 1200, h: 748, screen: [12.33, 12.75, 22.37, 13.12] },
+  paper: { w: 604, h: 1000, screen: [21, 15, 10, 13] }, // 종이: 클립 아래 여백
 };
 
 export const evidenceObjectSrc = (id: EvidenceObject) => `${BASE}assets/evidence/${id}.webp`;
