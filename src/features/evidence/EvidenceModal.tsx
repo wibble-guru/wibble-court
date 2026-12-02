@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { iconSrc } from '@/data/assets';
+import { EVIDENCE_OBJECTS, evidenceObjectSrc, iconSrc } from '@/data/assets';
 import { EVIDENCE, gainedAt } from '@/data/evidence';
 import {
+  OBJECT_OF,
   RECORD_KIND,
   RECORD_NOTE,
   RECORDS,
@@ -31,7 +32,8 @@ type Props = {
 const gainOf = (scene: SceneId) => SCENES[scene]?.gain;
 
 /**
- * 증거 모달 (계획서 55·59). 한 개 보기: 종류·이름, 얻은 장면 제목, 기록(대본 대사 그대로, 본 부분만). 목록: 얻은 증거 격자.
+ * 증거 모달 (계획서 55·59·153). 한 개 보기: 종류·이름, 얻은 장면 제목, 물건(녹음기·휴대폰·노트북·종이) 화면 위 기록
+ * (대본 대사 그대로, 본 부분만). 목록: 얻은 증거 격자.
  * 떠 있는 동안 대사는 멈춘다 (PlayScreen). Esc·바깥·닫기로 닫고, 닫으면 열기 전 초점으로 돌아간다.
  */
 export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: Props) {
@@ -58,12 +60,17 @@ export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: P
   const item = view ? EVIDENCE[view] : null;
   const scene = view ? gainedAt(view, visited, gainOf) : undefined;
   const record = view ? recordLines(view, visited, cursor) : [];
+  const object = view ? OBJECT_OF[view] : null;
+  const spec = object ? EVIDENCE_OBJECTS[object] : null;
 
   return (
     <div className="evidence-backdrop" onClick={onClose}>
       <section
         ref={dialogRef}
-        className="evidence-modal"
+        className={spec ? 'evidence-modal is-object' : 'evidence-modal'}
+        style={
+          spec ? { '--obj-ratio': `${spec.w} / ${spec.h}`, '--obj-r': spec.w / spec.h } : undefined
+        }
         role="dialog"
         aria-modal="true"
         aria-label={item ? item.name : EVIDENCE_COPY.list}
@@ -92,23 +99,35 @@ export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: P
         {item && view ? (
           <div key={view} className="evidence-detail">
             {scene && <p className="evidence-detail-scene">{sceneTitle(scene)}</p>}
-            {record.length > 0 && (
-              <ol className="evidence-record" tabIndex={0}>
-                {record.map((line, i) =>
-                  line.kind === 'direction' ? (
-                    <li key={i} className="is-direction">
-                      {line.text.replace(/^연출:\s*/, '')}
-                    </li>
-                  ) : (
-                    <li key={i}>
-                      <span className="evidence-record-who">{line.speaker}</span>
-                      <p>
-                        <Emphasis text={line.text} />
-                      </p>
-                    </li>
-                  ),
-                )}
-              </ol>
+            {object && spec && (
+              <div className="evidence-stage">
+                <div className={`evidence-object is-${object}`}>
+                  <img src={evidenceObjectSrc(object)} alt="" draggable={false} />
+                  <div
+                    className="evidence-screen"
+                    style={{ inset: spec.screen.map((v) => `${v}%`).join(' ') }}
+                  >
+                    {record.length > 0 && (
+                      <ol className="evidence-record" tabIndex={0}>
+                        {record.map((line, i) =>
+                          line.kind === 'direction' ? (
+                            <li key={i} className="is-direction">
+                              {line.text.replace(/^연출:\s*/, '')}
+                            </li>
+                          ) : (
+                            <li key={i}>
+                              <span className="evidence-record-who">{line.speaker}</span>
+                              <p>
+                                <Emphasis text={line.text} />
+                              </p>
+                            </li>
+                          ),
+                        )}
+                      </ol>
+                    )}
+                  </div>
+                </div>
+              </div>
             )}
             <div className="evidence-detail-foot">
               <p className="evidence-note">{RECORD_NOTE}</p>

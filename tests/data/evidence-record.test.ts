@@ -1,7 +1,9 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { EvidenceId } from '@/engine/types';
 import { EVIDENCE } from '@/data/evidence';
-import { RECORDS, recordLines } from '@/data/evidence-record';
+import { EVIDENCE_OBJECTS } from '@/data/assets';
+import { OBJECT_OF, RECORDS, recordLines } from '@/data/evidence-record';
 import { SCENES } from '@/data/scenes';
 
 describe('증거 기록', () => {
@@ -39,5 +41,14 @@ describe('증거 기록', () => {
     expect(recordLines('confession-audio', ['P00'], { sceneId: 'A10', upTo: 2 })).toHaveLength(1);
     // 지금 장면이 visited 에 같이 들어와도 지금 줄까지만
     expect(recordLines('call-2212', ['P00', 'C30'], { sceneId: 'C30', upTo: 1 })).toEqual([]);
+  });
+
+  it('모든 증거가 물건 위에 보이고, 물건 그림이 있다', () => {
+    for (const id of Object.keys(EVIDENCE) as EvidenceId[]) {
+      expect(EVIDENCE_OBJECTS[OBJECT_OF[id]], id).toBeDefined();
+    }
+    for (const object of Object.keys(EVIDENCE_OBJECTS)) {
+      expect(existsSync(`public/assets/evidence/${object}.webp`), object).toBe(true);
+    }
   });
 });

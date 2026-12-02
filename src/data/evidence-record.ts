@@ -4,6 +4,7 @@
  * 지나온 장면의 줄만, 지금 장면은 지금 대사까지만 보인다.
  */
 import type { EvidenceId, Line, SceneId, TrialSceneId } from '@/engine/types';
+import type { EvidenceObject } from './assets';
 import { SCENES } from './scenes';
 
 /** 대본에 없는 화면 문구 (계획서 59 승인) */
@@ -112,6 +113,20 @@ export const RECORDS: Record<EvidenceId, { kind: keyof typeof RECORD_KIND; refs:
       ['F60', 3],
     ],
   },
+};
+
+/** 기록을 얹는 물건 (계획서 153, 사용자 결정) */
+export const OBJECT_OF: Record<EvidenceId, EvidenceObject> = {
+  'confession-audio': 'recorder',
+  'call-2212': 'recorder',
+  'anon-messages': 'phone',
+  'text-2154': 'phone',
+  'email-draft': 'laptop',
+  'yura-statement': 'paper',
+  'x-statement': 'paper',
+  'voice-analysis': 'paper',
+  'message-forensics': 'paper',
+  timeline: 'paper',
 };
 
 /** 지금 장면과 그 장면에서 지금까지 나온 대본 줄 번호 (질문 단계면 장면 끝까지) */
