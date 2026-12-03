@@ -415,12 +415,10 @@
   }
 }
 
-/* 녹음기: 꺼진 듯 어두운 LCD 위 호박빛 글 */
+/* 녹음기: 픽셀 그림에 맞춘 평평한 어두운 LCD 위 호박빛 글 */
 .is-recorder .evidence-screen {
   background:
-    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.16) 0 1px, transparent 1px 3px),
-    radial-gradient(120% 90% at 50% 40%, #232a1f, #11150f);
-  box-shadow: inset 0 0 18px rgb(0 0 0 / 0.75);
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.18) 0 2px, transparent 2px 4px), #1a2018;
   color: #f3c77e;
 }
 
@@ -450,7 +448,6 @@
 
 /* 휴대폰: 어두운 메신저 화면, 대사는 말풍선 */
 .is-phone .evidence-screen {
-  border-radius: 6px;
   background: #15171c;
   color: #eceef2;
 }

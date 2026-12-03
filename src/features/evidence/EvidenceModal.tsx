@@ -102,7 +102,12 @@ export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: P
             {object && spec && (
               <div className="evidence-stage">
                 <div className={`evidence-object is-${object}`}>
-                  <img src={evidenceObjectSrc(object)} alt="" draggable={false} />
+                  <img
+                    className="pixelated"
+                    src={evidenceObjectSrc(object)}
+                    alt=""
+                    draggable={false}
+                  />
                   <div
                     className="evidence-screen"
                     style={{ inset: spec.screen.map((v) => `${v}%`).join(' ') }}
