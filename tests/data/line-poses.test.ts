@@ -27,11 +27,11 @@ describe('줄별 포즈', () => {
     }
   });
 
-  it('녹음 속 오지안 줄은 그날 밤 그림(포즈 7, #169)', () => {
+  it('녹음 속 오지안 줄은 그날 밤 그림(A10 포즈 7, A11-A 포즈 8, #169)', () => {
     expect(SCENES.A10!.lines[2]!.speaker).toBe('녹음 속 오지안');
     expect(SCENES['A11-A']!.lines[2]!.speaker).toBe('녹음 속 오지안');
     expect(poseAt('A10', 2)).toBe(7);
-    expect(poseAt('A11-A', 2)).toBe(7);
+    expect(poseAt('A11-A', 2)).toBe(8);
   });
 
   it('표에 없는 곳은 기본(0)', () => {
