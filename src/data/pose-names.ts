@@ -1,6 +1,6 @@
 /**
  * 포즈 번호 뜻 (계획서 71). 줄별 포즈 표를 사람이 확인할 때만 쓴다 — 게임 코드는 가져오지 않는다.
- * 그림: public/assets/chars/<id>.webp (0) · <id>-<n>.webp (1~), 원본은 노션 캐릭터 시트 (검사 7 은 사용자가 따로 준 그림, 오지안 7장은 법정 출석복으로 imggen 재생성 #135)
+ * 그림: public/assets/chars/<id>.webp (0) · <id>-<n>.webp (1~), 원본은 노션 캐릭터 시트 (검사 7 은 사용자가 따로 준 그림, 오지안 0~6 은 법정 출석복으로 imggen 재생성 #135, 오지안 7 은 사용자가 준 그날 밤 그림 #169)
  */
 import type { CharacterId } from './characters';
 
@@ -42,6 +42,7 @@ export const POSE_NAMES: Record<CharacterId, string[]> = {
     '눈물 참으며 옷자락 쥠',
     '놀라 물러섬',
     '지쳐 고개 떨굼',
+    '그날 밤 경찰서 (카키 야상, 녹음 회상)', // 7: 녹음 속 오지안 (#169)
   ],
   'han-yura': [
     '기본',
