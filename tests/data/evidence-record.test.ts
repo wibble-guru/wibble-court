@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { EvidenceId } from '@/engine/types';
 import { EVIDENCE } from '@/data/evidence';
 import { EVIDENCE_OBJECTS } from '@/data/assets';
-import { OBJECT_OF, RECORDS, recordLines } from '@/data/evidence-record';
+import { OBJECT_OF, RECORDS, chatSides, recordLines } from '@/data/evidence-record';
 import { SCENES } from '@/data/scenes';
 
 describe('증거 기록', () => {
@@ -50,5 +50,16 @@ describe('증거 기록', () => {
     for (const object of Object.keys(EVIDENCE_OBJECTS)) {
       expect(existsSync(`public/assets/evidence/${object}.webp`), object).toBe(true);
     }
+  });
+
+  it('휴대폰 말풍선: 첫 화자(녹음 속 표기 포함)는 오른쪽, 상대와 연출은 왼쪽', () => {
+    expect(
+      chatSides([
+        { speaker: '녹음 속 강도현', text: 'a' },
+        { speaker: '상대 음성', text: 'b' },
+        { speaker: '강도현', text: 'c' },
+        { speaker: '', text: '연출: d', kind: 'direction' },
+      ]),
+    ).toEqual([true, false, true, false]);
   });
 });
