@@ -300,8 +300,8 @@
  * 모바일 세로는 아래 대화창 자리를 비우도록 더 작게 (아래 @media).
  */
 .evidence-modal.is-object {
-  --obj-fill: 0.78;
-  --obj-scale: 1;
+  --obj-fill: 0.84;
+  --obj-scale: 1.15;
 }
 .evidence-modal:has(.is-recorder) {
   --obj-max-h: 400px;
@@ -843,8 +843,8 @@
     padding-top: 132px;
   }
   .evidence-modal.is-object {
-    --obj-fill: 0.64;
-    --obj-scale: 0.82;
+    --obj-fill: 0.7;
+    --obj-scale: 0.94;
     height: 100%;
     max-height: none;
     padding: 0;
