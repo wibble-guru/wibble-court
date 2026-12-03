@@ -482,6 +482,8 @@
 
 /* 휴대폰: 어두운 메신저 화면, 대사는 말풍선 */
 .is-phone .evidence-screen {
+  /* 그림 화면의 둥근 모서리에 맞춘다 (가로 % / 세로 %) */
+  border-radius: 7% / 3%;
   background: #15171c;
   color: #eceef2;
 }
@@ -511,6 +513,24 @@
   background: #2b303a;
   font-size: 14px;
   line-height: 1.5;
+}
+
+/* 화면 칸이 그림의 노치를 덮으니 같은 자리에 다시 그린다 (스피커·카메라 포함) */
+.is-phone .evidence-screen::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 1;
+  width: 47%;
+  height: 7cqw;
+  border-radius: 0 0 3.5cqw 3.5cqw;
+  background:
+    radial-gradient(circle at 70% 45%, #1f2a36 0 1.1cqw, transparent 1.2cqw),
+    linear-gradient(#1c1d22, #1c1d22) 45% 45% / 30% 0.9cqw no-repeat,
+    #050506;
+  content: '';
+  pointer-events: none;
+  translate: -50% 0;
 }
 
 /* 폰 화면이 좁을 때(손에 드는 크기로 줄였을 때): 여백·글을 줄여 말풍선 줄바꿈을 덜 한다 */
