@@ -365,6 +365,13 @@
   animation: sheet-up 0.24s ease-out;
 }
 
+/* 가로 화면: 가운데 두면 아래 대사 줄 쪽으로 처져 보여서 제목 바로 아래로 올린다 */
+@media not (max-aspect-ratio: 4/5) {
+  .evidence-modal.is-object .evidence-stage {
+    place-items: start center;
+  }
+}
+
 .evidence-object {
   position: relative;
   width: min(
