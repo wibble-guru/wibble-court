@@ -1,5 +1,5 @@
 import type { Ref } from 'preact';
-import { iconSrc } from '@/data/assets';
+import { EVIDENCE_OBJECTS, evidenceObjectSrc } from '@/data/assets';
 import type { MessageInsert } from '@/data/evidence';
 
 type Props = {
@@ -13,33 +13,36 @@ type Props = {
 };
 
 /**
- * 메신저 창 (계획서 78·83). 배치는 붕괴: 스타레일 메시지 창(흐린 장면 위 창 하나), 모양은 다른 모달과 같은 황동 패널. 말풍선 대사 동안은 배경을 흐리게 깔고(messenger-veil) 무대를 차지하고,
+ * 메신저 창 (계획서 78·83). 흐린 장면 위에 증거 보기와 같은 휴대폰 그림을 세우고 화면에 말풍선을 띄운다. 말풍선 대사 동안은 배경을 흐리게 깔고(messenger-veil) 무대를 차지하고,
  * 누르면 다음 대사. 다른 사람이 문자를 인용하는 대사 동안은 대화창 위에 작게 선다.
  * 문구는 모두 대본 그대로 (data/evidence). 이름·시각은 대본 발언자 표기에 있는 것만.
  */
 export function Messenger({ insert, shown, onPress, pressLabel, buttonRef }: Props) {
+  const phone = EVIDENCE_OBJECTS.phone;
+  // 증거 보기의 휴대폰과 같은 그림·화면 (받은 말풍선은 왼쪽 회색, 보낸 것은 오른쪽 파란색)
   const body = (
-    <>
-      {insert.sender && (
-        <span className="messenger-head">
-          <img
-            className="messenger-icon pixelated"
-            src={iconSrc('I-08_anon-phone')}
-            alt=""
-            draggable={false}
-          />
-          <span className="messenger-name">{insert.sender}</span>
+    <span
+      className="evidence-object is-phone messenger-phone"
+      style={{ '--obj-ratio': `${phone.w} / ${phone.h}` }}
+    >
+      <img className="pixelated" src={evidenceObjectSrc('phone')} alt="" draggable={false} />
+      <span
+        className="evidence-screen"
+        style={{ inset: phone.screen.map((v) => `${v}%`).join(' ') }}
+      >
+        <span className="evidence-record messenger-thread">
+          {insert.bubbles.slice(0, shown).map((b, i) => (
+            <span key={i} className={b.side === 'out' ? 'messenger-row is-mine' : 'messenger-row'}>
+              {b.side === 'in' && insert.sender && (
+                <span className="evidence-record-who">{insert.sender}</span>
+              )}
+              <span className="messenger-text">{b.text}</span>
+              {b.time && <span className="evidence-record-time">{b.time}</span>}
+            </span>
+          ))}
         </span>
-      )}
-      <span className="messenger-thread">
-        {insert.bubbles.slice(0, shown).map((b, i) => (
-          <span key={i} className={`messenger-row is-${b.side}`}>
-            <span className="messenger-text">{b.text}</span>
-            {b.time && <span className="messenger-time">{b.time}</span>}
-          </span>
-        ))}
       </span>
-    </>
+    </span>
   );
 
   return onPress ? (
