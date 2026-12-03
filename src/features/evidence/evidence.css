@@ -537,6 +537,12 @@
   color: #fff;
 }
 
+.is-phone .evidence-record-time {
+  padding: 0 4px;
+  color: #7d8491;
+  font-size: 11px;
+}
+
 /* 화면 칸이 그림의 노치를 덮으니 같은 자리에 다시 그린다 (스피커·카메라 포함) */
 .is-phone .evidence-screen::before {
   position: absolute;

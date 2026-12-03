@@ -8,6 +8,7 @@ import {
   RECORD_NOTE,
   RECORDS,
   chatSides,
+  phoneSpeaker,
   recordLines,
   type RecordCursor,
 } from '@/data/evidence-record';
@@ -123,12 +124,13 @@ export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: P
                               {line.text.replace(/^연출:\s*/, '')}
                             </li>
                           ) : (
-                            <li key={i} className={mine[i] ? 'is-mine' : undefined}>
-                              <span className="evidence-record-who">{line.speaker}</span>
-                              <p>
-                                <Emphasis text={line.text} />
-                              </p>
-                            </li>
+                            <RecordLine
+                              key={i}
+                              speaker={line.speaker}
+                              text={line.text}
+                              mine={mine[i] ?? false}
+                              phone={object === 'phone'}
+                            />
                           ),
                         )}
                       </ol>
@@ -165,5 +167,29 @@ export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: P
         )}
       </section>
     </div>
+  );
+}
+
+/** 기록 한 줄. 휴대폰이면 "화면 /" 표기를 빼고 시각은 말풍선 아래에 둔다 */
+function RecordLine({
+  speaker,
+  text,
+  mine,
+  phone,
+}: {
+  speaker: string;
+  text: string;
+  mine: boolean;
+  phone: boolean;
+}) {
+  const { who, time } = phone ? phoneSpeaker(speaker) : { who: speaker, time: null };
+  return (
+    <li className={mine ? 'is-mine' : undefined}>
+      <span className="evidence-record-who">{who}</span>
+      <p>
+        <Emphasis text={text} />
+      </p>
+      {time && <time className="evidence-record-time">{time}</time>}
+    </li>
   );
 }
