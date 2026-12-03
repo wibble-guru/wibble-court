@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { EvidenceId } from '@/engine/types';
+import type { EvidenceId, SceneId } from '@/engine/types';
 import { EVIDENCE } from '@/data/evidence';
 import { EVIDENCE_OBJECTS } from '@/data/assets';
-import { OBJECT_OF, RECORDS, chatSides, recordLines } from '@/data/evidence-record';
+import { OBJECT_OF, PHONE_OWNER, RECORDS, chatSides, recordLines } from '@/data/evidence-record';
 import { SCENES } from '@/data/scenes';
 
 describe('증거 기록', () => {
@@ -61,5 +61,14 @@ describe('증거 기록', () => {
         { speaker: '', text: '연출: d', kind: 'direction' },
       ]),
     ).toEqual([true, false, true, false]);
+  });
+
+  it('휴대폰 주인이 정해진 기록은 주인을 오른쪽에 둔다 (익명 메시지 = 오지안)', () => {
+    const lines = recordLines('anon-messages', Object.keys(SCENES) as SceneId[], null);
+    const sides = chatSides(lines, PHONE_OWNER['anon-messages']);
+    lines.forEach((l, i) => {
+      if (l.kind !== 'direction') expect(sides[i], l.speaker).toBe(l.speaker.includes('오지안'));
+    });
+    expect(sides).toContain(true);
   });
 });
