@@ -149,12 +149,21 @@ export function recordLines(
 /** 녹음 속 화자도 같은 사람으로 본다 ("녹음 속 강도현" = "강도현") */
 const speakerKey = (speaker: string) => speaker.replace(/^녹음 속\s*/, '');
 
+/** 휴대폰 주인이 따로 있는 기록: 이 이름이 들어간 화자를 오른쪽에 둔다 ("화면 / 오지안, 22:00") */
+export const PHONE_OWNER: Partial<Record<EvidenceId, string>> = {
+  'anon-messages': '오지안',
+};
+
 /**
- * 메신저처럼 화자를 좌우로 나눈다: 기록의 첫 화자는 오른쪽, 나머지는 왼쪽.
+ * 메신저처럼 화자를 좌우로 나눈다: 휴대폰 주인(없으면 기록의 첫 화자)은 오른쪽, 나머지는 왼쪽.
  * 줄마다 true 면 오른쪽 (연출 줄은 false).
  */
-export function chatSides(lines: readonly Line[]): boolean[] {
+export function chatSides(lines: readonly Line[], owner?: string): boolean[] {
   const first = lines.find((l) => l.kind !== 'direction');
-  const owner = first ? speakerKey(first.speaker) : null;
-  return lines.map((l) => l.kind !== 'direction' && speakerKey(l.speaker) === owner);
+  const firstKey = first ? speakerKey(first.speaker) : null;
+  return lines.map(
+    (l) =>
+      l.kind !== 'direction' &&
+      (owner ? l.speaker.includes(owner) : speakerKey(l.speaker) === firstKey),
+  );
 }

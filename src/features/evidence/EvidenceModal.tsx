@@ -3,6 +3,7 @@ import { EVIDENCE_OBJECTS, evidenceObjectSrc, iconSrc } from '@/data/assets';
 import { EVIDENCE, gainedAt } from '@/data/evidence';
 import {
   OBJECT_OF,
+  PHONE_OWNER,
   RECORD_KIND,
   RECORD_NOTE,
   RECORDS,
@@ -61,7 +62,7 @@ export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: P
   const item = view ? EVIDENCE[view] : null;
   const scene = view ? gainedAt(view, visited, gainOf) : undefined;
   const record = view ? recordLines(view, visited, cursor) : [];
-  const mine = chatSides(record);
+  const mine = chatSides(record, view ? PHONE_OWNER[view] : undefined);
   const object = view ? OBJECT_OF[view] : null;
   const spec = object ? EVIDENCE_OBJECTS[object] : null;
 
