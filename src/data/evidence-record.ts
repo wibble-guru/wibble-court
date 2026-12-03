@@ -167,3 +167,13 @@ export function chatSides(lines: readonly Line[], owner?: string): boolean[] {
       (owner ? l.speaker.includes(owner) : speakerKey(l.speaker) === firstKey),
   );
 }
+
+/**
+ * 휴대폰 화면의 화자 표시: 대본의 "화면 /" 표기는 화면 속 글이라는 뜻이라 휴대폰에서는 뺀다.
+ * 끝의 ", 22:00" 같은 시각은 이름과 떼어 말풍선 옆 시각으로 쓴다. ("화면 / 오지안, 22:00" → 오지안 · 22:00)
+ */
+export function phoneSpeaker(speaker: string): { who: string; time: string | null } {
+  const bare = speaker.replace(/^화면\s*\/\s*/, '');
+  const m = /^(.*?),\s*(\d{1,2}:\d{2})$/.exec(bare);
+  return m ? { who: m[1]!, time: m[2]! } : { who: bare, time: null };
+}

@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest';
 import type { EvidenceId, SceneId } from '@/engine/types';
 import { EVIDENCE } from '@/data/evidence';
 import { EVIDENCE_OBJECTS } from '@/data/assets';
-import { OBJECT_OF, PHONE_OWNER, RECORDS, chatSides, recordLines } from '@/data/evidence-record';
+import {
+  OBJECT_OF,
+  PHONE_OWNER,
+  RECORDS,
+  chatSides,
+  phoneSpeaker,
+  recordLines,
+} from '@/data/evidence-record';
 import { SCENES } from '@/data/scenes';
 
 describe('증거 기록', () => {
@@ -70,5 +77,11 @@ describe('증거 기록', () => {
       if (l.kind !== 'direction') expect(sides[i], l.speaker).toBe(l.speaker.includes('오지안'));
     });
     expect(sides).toContain(true);
+  });
+
+  it('휴대폰 화자 표시는 "화면 /" 를 빼고 끝 시각을 따로 둔다', () => {
+    expect(phoneSpeaker('화면 / 오지안, 22:00')).toEqual({ who: '오지안', time: '22:00' });
+    expect(phoneSpeaker('화면 / 발신자 불명')).toEqual({ who: '발신자 불명', time: null });
+    expect(phoneSpeaker('녹음 속 강도현')).toEqual({ who: '녹음 속 강도현', time: null });
   });
 });
