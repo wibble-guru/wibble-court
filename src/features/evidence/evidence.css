@@ -683,8 +683,8 @@
 }
 
 /*
- * 메신저 창 (계획서 78·83, Messenger.tsx). 배치: 흐린 장면 위 창 하나 (스타레일 메시지 창).
- * 모양: 다른 모달과 같은 황동 패널. 받은 말풍선은 크림 종이, 보낸 말풍선은 구리색.
+ * 메신저 창 (계획서 78·83, Messenger.tsx): 흐린 장면 위에 증거 보기와 같은 휴대폰 그림.
+ * 화면·말풍선 모양은 증거 보기 휴대폰(.is-phone)과 같다.
  */
 .messenger {
   grid-column: 1 / -1;
@@ -692,23 +692,13 @@
   justify-self: center;
   align-self: start;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  width: min(440px, 92%);
-  max-height: 100%;
-  min-height: 0;
+  display: block;
   margin: 0;
-  padding: 12px 14px;
+  padding: 0;
   border: 0;
-  background: var(--ui-umber);
-  box-shadow:
-    inset 0 0 0 1px var(--ui-brass),
-    inset 0 0 0 5px var(--ui-umber),
-    inset 0 0 0 6px var(--ui-line-in),
-    0 18px 40px -16px rgb(0 0 0 / 0.7);
+  background: transparent;
   font: inherit;
-  font-size: clamp(14px, 2.3vmin, 18px);
-  color: var(--ui-cream);
+  color: inherit;
   text-align: left;
   animation: messenger-in 0.24s ease-out;
 }
@@ -716,14 +706,23 @@
 /* 말풍선 대사 동안: 무대 가운데에 크게 */
 .messenger.is-full {
   align-self: center;
-  width: min(600px, 100%);
-  min-height: min(56%, 400px);
   cursor: pointer;
 }
 
 .messenger.is-full:focus-visible {
   outline: 2px solid var(--ui-brass-hi);
   outline-offset: 6px;
+}
+
+/* 증거 보기의 크기 계산 대신 높이로 정한다: 대화창 위에 설 때는 작게, 무대를 차지할 때는 크게 */
+.messenger .evidence-object.messenger-phone {
+  display: block;
+  width: auto;
+  height: min(34vh, 300px);
+}
+
+.messenger.is-full .evidence-object.messenger-phone {
+  height: min(70vh, 600px);
 }
 
 @keyframes messenger-in {
@@ -749,74 +748,36 @@
   }
 }
 
-.messenger-head {
-  display: flex;
-  flex: none;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0.3em 0.4em 0.7em;
-  border-bottom: 1px solid color-mix(in srgb, var(--ui-brass) 60%, transparent);
-  font-weight: 800;
-  letter-spacing: 0.01em;
-}
-
-.messenger-icon {
-  flex: none;
-  width: 2em;
-  height: 2em;
-}
-
-.messenger-name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.messenger-thread {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 0.9em;
-  min-height: 0;
-  padding: 0.9em 0.4em 1.2em;
-  overflow-y: auto;
-}
-
 .messenger-row {
   display: grid;
-  gap: 0.3em;
-  max-width: 80%;
-  align-self: flex-start;
+  justify-items: start;
+  gap: 4px;
   animation: bubble-in 0.2s ease-out;
 }
 
-.messenger-row.is-out {
-  align-self: flex-end;
+.messenger-row.is-mine {
   justify-items: end;
 }
 
-/* 말풍선: 받은 것은 어두운 반투명, 보낸 것은 밝은 종이색 */
 .messenger-text {
-  padding: 0.5em 0.85em;
-  border-radius: 4px;
-  background: rgb(255 255 255 / 0.1);
-  color: var(--ui-cream);
-  font-weight: 600;
+  max-width: 92%;
+  padding: 8px 12px;
+  border-radius: 4px 14px 14px 14px;
+  background: #2b303a;
+  color: #eceef2;
+  font-size: 14px;
   line-height: 1.5;
   word-break: keep-all;
 }
 
-.messenger-row.is-out .messenger-text {
-  background: var(--ui-cream);
-  color: #141210;
+.messenger-row.is-mine .messenger-text {
+  border-radius: 14px 4px 14px 14px;
+  background: #2f6fd6;
+  color: #fff;
 }
 
-.messenger-time {
-  font-size: 0.75em;
-  font-weight: 700;
-  color: color-mix(in srgb, var(--ui-cream) 60%, transparent);
-  font-variant-numeric: tabular-nums;
+.messenger-row.is-mine .evidence-record-who {
+  padding: 0 4px 0 0;
 }
 
 @keyframes bubble-in {
@@ -826,11 +787,11 @@
   }
 }
 
-/* 누르면 다음: 창 아래 오른쪽 작은 황동 삼각형 (대화창과 같은 표시) */
+/* 누르면 다음: 휴대폰 오른쪽 아래 바깥의 작은 황동 삼각형 (대화창과 같은 표시) */
 .messenger-next {
   position: absolute;
-  right: 18px;
-  bottom: 14px;
+  right: -22px;
+  bottom: 8px;
   width: 12px;
   height: 8px;
   fill: var(--ui-brass-hi);
@@ -841,14 +802,6 @@
 @keyframes messenger-next {
   50% {
     transform: translateY(3px);
-  }
-}
-
-/* 세로 화면: 너비를 꽉 쓰고 높이는 내용만큼 (가운데) */
-@media (max-aspect-ratio: 4/5) {
-  .messenger.is-full {
-    width: 100%;
-    min-height: min(50%, 420px);
   }
 }
 
