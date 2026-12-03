@@ -118,7 +118,7 @@ export const RECORDS: Record<EvidenceId, { kind: keyof typeof RECORD_KIND; refs:
 /** 기록을 얹는 물건 (계획서 153, 사용자 결정) */
 export const OBJECT_OF: Record<EvidenceId, EvidenceObject> = {
   'confession-audio': 'recorder',
-  'call-2212': 'recorder',
+  'call-2212': 'phone',
   'anon-messages': 'phone',
   'text-2154': 'phone',
   'email-draft': 'laptop',
