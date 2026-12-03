@@ -6,6 +6,7 @@ import {
   RECORD_KIND,
   RECORD_NOTE,
   RECORDS,
+  chatSides,
   recordLines,
   type RecordCursor,
 } from '@/data/evidence-record';
@@ -60,6 +61,7 @@ export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: P
   const item = view ? EVIDENCE[view] : null;
   const scene = view ? gainedAt(view, visited, gainOf) : undefined;
   const record = view ? recordLines(view, visited, cursor) : [];
+  const mine = chatSides(record);
   const object = view ? OBJECT_OF[view] : null;
   const spec = object ? EVIDENCE_OBJECTS[object] : null;
 
@@ -120,7 +122,7 @@ export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: P
                               {line.text.replace(/^연출:\s*/, '')}
                             </li>
                           ) : (
-                            <li key={i}>
+                            <li key={i} className={mine[i] ? 'is-mine' : undefined}>
                               <span className="evidence-record-who">{line.speaker}</span>
                               <p>
                                 <Emphasis text={line.text} />

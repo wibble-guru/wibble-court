@@ -145,3 +145,16 @@ export function recordLines(
     )
     .map(([scene, index]) => SCENES[scene]!.lines[index]!);
 }
+
+/** 녹음 속 화자도 같은 사람으로 본다 ("녹음 속 강도현" = "강도현") */
+const speakerKey = (speaker: string) => speaker.replace(/^녹음 속\s*/, '');
+
+/**
+ * 메신저처럼 화자를 좌우로 나눈다: 기록의 첫 화자는 오른쪽, 나머지는 왼쪽.
+ * 줄마다 true 면 오른쪽 (연출 줄은 false).
+ */
+export function chatSides(lines: readonly Line[]): boolean[] {
+  const first = lines.find((l) => l.kind !== 'direction');
+  const owner = first ? speakerKey(first.speaker) : null;
+  return lines.map((l) => l.kind !== 'direction' && speakerKey(l.speaker) === owner);
+}
