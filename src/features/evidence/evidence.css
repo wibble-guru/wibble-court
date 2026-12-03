@@ -294,7 +294,29 @@
  * 한 개 보기 (계획서 153): 황동 카드를 걷고 흐린 장면 위에 물건 그림을 놓는다.
  * 기록은 그림의 화면·종이 부분(.evidence-screen, 데이터의 %)에 얹고, 넘치면 그 안에서 스크롤.
  */
-/* 머리·발이 물건 폭에 맞도록: 남는 높이(머리·장면·발 약 190px 뺀 값) × 그림 비율 */
+/*
+ * 물건 크기 상한 (#157): 손에 드는 물건으로 보이도록 높이를 남은 칸의 비율(--obj-fill)과
+ * 물건별 최대 높이(--obj-max-h × --obj-scale) 중 작은 값으로 둔다. 머리·발도 같은 폭.
+ * 모바일 세로는 아래 대화창 자리를 비우도록 더 작게 (아래 @media).
+ */
+.evidence-modal.is-object {
+  --obj-fill: 0.78;
+  --obj-scale: 1;
+}
+.evidence-modal:has(.is-recorder) {
+  --obj-max-h: 400px;
+}
+.evidence-modal:has(.is-phone) {
+  --obj-max-h: 480px;
+}
+.evidence-modal:has(.is-laptop) {
+  --obj-max-h: 380px;
+}
+.evidence-modal:has(.is-paper) {
+  --obj-max-h: 520px;
+}
+
+/* 머리·발이 물건 폭에 맞도록: 남는 높이(머리·장면·발 약 190px 뺀 값)에 상한을 둔 높이 × 그림 비율 */
 .evidence-backdrop:has(.is-object) {
   container-type: size;
   /* 위쪽 증거 상자 아래에서 시작 */
@@ -304,7 +326,14 @@
 }
 
 .evidence-modal.is-object {
-  width: min(100cqw, max(420px, (100cqh - 190px) * var(--obj-r)));
+  width: min(
+    100cqw,
+    max(
+      420px,
+      min((100cqh - 190px) * var(--obj-fill), var(--obj-max-h, 520px) * var(--obj-scale)) *
+        var(--obj-r)
+    )
+  );
   height: 100%;
   justify-self: center;
   padding: 0;
@@ -327,7 +356,7 @@
   text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
 }
 
-/* 남은 칸 안에 그림 비율을 지킨 채 가장 크게 */
+/* 남은 칸 안에 그림 비율을 지키고, 상한(칸의 비율·물건별 최대 높이)까지만 키운다 */
 .evidence-stage {
   display: grid;
   place-items: center;
@@ -338,7 +367,10 @@
 
 .evidence-object {
   position: relative;
-  width: min(100cqw, 100cqh * var(--obj-r));
+  width: min(
+    88cqw,
+    min(var(--obj-fill) * 100cqh, var(--obj-max-h, 520px) * var(--obj-scale)) * var(--obj-r)
+  );
   aspect-ratio: var(--obj-ratio);
   filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.55));
 }
@@ -423,6 +455,8 @@
 }
 
 .is-recorder .evidence-record {
+  /* 짧은 녹취는 화면 가운데에 (넘치면 위에서부터 스크롤) */
+  justify-content: safe center;
   gap: var(--space-3);
   padding: var(--space-3);
 }
@@ -477,6 +511,22 @@
   background: #2b303a;
   font-size: 14px;
   line-height: 1.5;
+}
+
+/* 폰 화면이 좁을 때(손에 드는 크기로 줄였을 때): 여백·글을 줄여 말풍선 줄바꿈을 덜 한다 */
+@container (max-width: 200px) {
+  .is-phone .evidence-record {
+    padding: var(--space-5) 6px var(--space-4);
+  }
+  .is-phone .evidence-record p {
+    max-width: 100%;
+    padding: 6px 8px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .is-phone .evidence-record-who {
+    font-size: 11px;
+  }
 }
 
 /* 노트북: 밝은 메일 창 */
@@ -773,6 +823,8 @@
     padding-top: 132px;
   }
   .evidence-modal.is-object {
+    --obj-fill: 0.64;
+    --obj-scale: 0.82;
     height: 100%;
     max-height: none;
     padding: 0;
