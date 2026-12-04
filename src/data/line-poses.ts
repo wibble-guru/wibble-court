@@ -9,8 +9,8 @@ import { SCENES } from './scenes';
 
 export const LINE_POSES: Partial<Record<SceneId, string>> = {
   P00: '.11733574',
-  A10: '.8.1124331',
-  'A11-A': '1...1.4423',
+  A10: '.871124331',
+  'A11-A': '1.8.1.4423',
   'A11-B': '1.2332',
   'A11-C': '511626',
   B20: '.32162625',
