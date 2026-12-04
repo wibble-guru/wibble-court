@@ -44,6 +44,7 @@ const EXACT: Record<string, CharacterId> = {
   변호인: 'defense',
   오지안: 'defendant',
   '화면 / 오지안, 22:00': 'defendant',
+  '녹음 속 오지안': 'defendant', // 그날 밤 차림 그림 (포즈 7~9, #169). 다른 녹음 속 목소리는 그림 없음 (#67)
   한유라: 'han-yura',
   감정인: 'expert',
   '제보자 X': 'informant',
