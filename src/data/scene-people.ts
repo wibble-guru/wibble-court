@@ -15,14 +15,14 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   'L-01_court': {
     landscape: [
       { who: 'clerk', box: [43.49, 44.87, 13.49, 16.56] },
-      { who: 'judge', box: [45.75, 32.94, 8.37, 13.81] },
+      { who: 'judge', box: [46.8, 36.39, 6.28, 10.36] },
       { who: 'prosecutor', box: [19.44, 50.8, 7.18, 12.75] },
       { who: 'defense', box: [71.77, 51.54, 6.88, 12.22] },
       { who: 'defendant', box: [78.59, 49.12, 10.52, 18.69] },
     ],
     portrait: [
       { who: 'clerk', box: [42.72, 39.65, 17.11, 7.24] },
-      { who: 'judge', box: [43.04, 31.4, 13.81, 8.19] },
+      { who: 'judge', box: [44.77, 33.45, 10.36, 6.14] },
       { who: 'prosecutor', box: [15.41, 45.45, 13.28, 8.37] },
       { who: 'defense', box: [70.14, 46.95, 11.16, 7.18] },
       { who: 'defendant', box: [77.05, 45.87, 19.23, 10.83] },
