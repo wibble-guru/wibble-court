@@ -105,3 +105,19 @@ export function displaySpeaker(speaker: string): string | null {
     .replace(/, \d{1,2}:\d{2}$/, '')
     .trim();
 }
+
+/**
+ * 이름표 통일 (#175, 사용자 결정): 대본에 이름이 나온 인물은 역할 표기만 있어도 "이름 + 역할 꼬리표"로 보인다.
+ * 이름은 대본에 나온 것만 쓴다 (검사 차윤호, 변호인 문하경). 이름이 없는 재판장·감정인 등은 그대로.
+ */
+const NAMEPLATE: Record<string, { tag: string; name: string }> = {
+  검사: { tag: '검사', name: '차윤호' },
+  변호인: { tag: '변호인', name: '문하경' },
+  오지안: { tag: '피고인', name: '오지안' },
+  한유라: { tag: '증인', name: '한유라' },
+};
+
+/** 화면에 보일 이름(displaySpeaker 결과)을 꼬리표 + 명판으로 */
+export function nameplate(shown: string): { tag?: string; name: string } {
+  return NAMEPLATE[shown] ?? splitSpeaker(shown);
+}
