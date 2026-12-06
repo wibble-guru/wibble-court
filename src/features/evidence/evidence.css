@@ -709,9 +709,10 @@
   cursor: pointer;
 }
 
+/* 휴대폰 그림 둘레에 포커스 테두리를 그리지 않는다 (누르면 다음은 삼각형이 알려 준다) */
+.messenger.is-full:focus,
 .messenger.is-full:focus-visible {
-  outline: 2px solid var(--ui-brass-hi);
-  outline-offset: 6px;
+  outline: none;
 }
 
 /* 증거 보기의 크기 계산 대신 높이로 정한다: 대화창 위에 설 때는 작게, 무대를 차지할 때는 크게 */

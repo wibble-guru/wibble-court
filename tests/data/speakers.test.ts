@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SCENES } from '@/data/scenes';
-import { isKnownSpeaker, isVoice, roleOf, sideOf, splitSpeaker } from '@/data/speakers';
+import { isKnownSpeaker, isVoice, nameplate, roleOf, sideOf, splitSpeaker } from '@/data/speakers';
 
 const speakers = new Set(
   Object.values(SCENES).flatMap((scene) =>
@@ -41,5 +41,15 @@ describe('발언자 분류', () => {
     expect(isVoice('화면 / 발신자 불명')).toBe(true);
     expect(isVoice('변호인 문하경')).toBe(false);
     expect(isVoice('오지안')).toBe(false);
+  });
+
+  it('이름표 통일: 이름이 나온 인물은 역할만 써도 이름 + 역할', () => {
+    expect(nameplate('검사')).toEqual({ tag: '검사', name: '차윤호' });
+    expect(nameplate('검사 차윤호')).toEqual({ tag: '검사', name: '차윤호' });
+    expect(nameplate('변호인')).toEqual({ tag: '변호인', name: '문하경' });
+    expect(nameplate('오지안')).toEqual({ tag: '피고인', name: '오지안' });
+    expect(nameplate('한유라')).toEqual({ tag: '증인', name: '한유라' });
+    expect(nameplate('재판장')).toEqual({ name: '재판장' });
+    expect(nameplate('녹음 속 오지안')).toEqual({ tag: '녹음 속', name: '오지안' });
   });
 });

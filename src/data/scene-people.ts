@@ -15,17 +15,17 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   'L-01_court': {
     landscape: [
       { who: 'clerk', box: [43.49, 44.87, 13.49, 16.56] },
-      { who: 'judge', box: [45.75, 32.94, 8.37, 13.81] },
+      { who: 'judge', box: [46.8, 36.39, 6.28, 10.36] },
       { who: 'prosecutor', box: [19.44, 50.8, 7.18, 12.75] },
-      { who: 'defense', box: [71.77, 51.54, 6.88, 12.22] },
-      { who: 'defendant', box: [78.59, 49.12, 10.52, 18.69] },
+      { who: 'defense', box: [69.11, 42.09, 9.53, 25.07] },
+      { who: 'defendant', box: [78.65, 51.06, 12.55, 25.9] },
     ],
     portrait: [
       { who: 'clerk', box: [42.72, 39.65, 17.11, 7.24] },
-      { who: 'judge', box: [43.04, 31.4, 13.81, 8.19] },
+      { who: 'judge', box: [44.77, 33.45, 10.36, 6.14] },
       { who: 'prosecutor', box: [15.41, 45.45, 13.28, 8.37] },
-      { who: 'defense', box: [70.14, 46.95, 11.16, 7.18] },
-      { who: 'defendant', box: [77.05, 45.87, 19.23, 10.83] },
+      { who: 'defense', box: [55.26, 45.33, 25.29, 17.34] },
+      { who: 'defendant', box: [80.55, 45.81, 19.45, 17.64] },
     ],
   },
   'L-04_officer-desk': {
@@ -35,24 +35,24 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
     landscape: [
       { who: 'defendant', box: [16.2, 17.95, 10.36, 18.41] },
       { who: 'defense', box: [26.32, 19.13, 5.38, 12.22] },
-      { who: 'prosecutor', box: [74.76, 19.66, 6.58, 11.69] },
+      { who: 'prosecutor', box: [74.43, 15.63, 7.19, 16.28] },
     ],
     portrait: [
       { who: 'defendant', box: [12.43, 25.01, 18.17, 10.23] },
       { who: 'defense', box: [26.57, 25.73, 9.03, 7.06] },
-      { who: 'prosecutor', box: [71.2, 25.73, 9.03, 7.06] },
+      { who: 'prosecutor', box: [70.56, 23.22, 10.31, 9.93] },
     ],
   },
   'L-09_verdict': {
     landscape: [
       { who: 'defendant', box: [15.73, 17.76, 11.25, 19.98] },
       { who: 'defense', box: [26.61, 19.13, 5.98, 13.28] },
-      { who: 'prosecutor', box: [75.06, 18.6, 6.28, 13.28] },
+      { who: 'prosecutor', box: [74.74, 14.06, 12.19, 22.76] },
     ],
     portrait: [
       { who: 'defendant', box: [10.95, 21.36, 20.09, 11.31] },
       { who: 'defense', box: [26.57, 22.14, 9.56, 7.78] },
-      { who: 'prosecutor', box: [72.26, 21.84, 9.03, 7.78] },
+      { who: 'prosecutor', box: [71.63, 19.15, 10.31, 10.83] },
     ],
   },
   'E-02_statements': {
