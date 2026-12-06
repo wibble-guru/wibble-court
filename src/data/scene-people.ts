@@ -35,24 +35,24 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
     landscape: [
       { who: 'defendant', box: [16.2, 17.95, 10.36, 18.41] },
       { who: 'defense', box: [26.32, 19.13, 5.38, 12.22] },
-      { who: 'prosecutor', box: [74.76, 19.66, 6.58, 11.69] },
+      { who: 'prosecutor', box: [74.43, 15.63, 7.19, 16.28] },
     ],
     portrait: [
       { who: 'defendant', box: [12.43, 25.01, 18.17, 10.23] },
       { who: 'defense', box: [26.57, 25.73, 9.03, 7.06] },
-      { who: 'prosecutor', box: [71.2, 25.73, 9.03, 7.06] },
+      { who: 'prosecutor', box: [70.56, 23.22, 10.31, 9.93] },
     ],
   },
   'L-09_verdict': {
     landscape: [
       { who: 'defendant', box: [15.73, 17.76, 11.25, 19.98] },
       { who: 'defense', box: [26.61, 19.13, 5.98, 13.28] },
-      { who: 'prosecutor', box: [75.06, 18.6, 6.28, 13.28] },
+      { who: 'prosecutor', box: [74.74, 14.06, 12.19, 22.76] },
     ],
     portrait: [
       { who: 'defendant', box: [10.95, 21.36, 20.09, 11.31] },
       { who: 'defense', box: [26.57, 22.14, 9.56, 7.78] },
-      { who: 'prosecutor', box: [72.26, 21.84, 9.03, 7.78] },
+      { who: 'prosecutor', box: [71.63, 19.15, 10.31, 10.83] },
     ],
   },
   'E-02_statements': {
