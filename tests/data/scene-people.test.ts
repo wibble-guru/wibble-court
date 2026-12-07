@@ -51,7 +51,7 @@ describe('배경 속 픽셀 인물', () => {
     expect(cardPeople('L-04_officer-desk')).toEqual([
       expect.objectContaining({
         who: 'defendant',
-        style: expect.objectContaining({ left: '52.03%' }),
+        style: expect.objectContaining({ left: '52.14%' }),
       }),
     ]);
   });

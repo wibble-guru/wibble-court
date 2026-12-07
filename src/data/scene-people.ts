@@ -29,7 +29,7 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
     ],
   },
   'L-04_officer-desk': {
-    landscape: [{ who: 'defendant', box: [52.03, 12.75, 8.07, 28.16] }],
+    landscape: [{ who: 'defendant', box: [52.14, 14.25, 8.23, 26.83] }],
   },
   'L-08_judge-notebook': {
     landscape: [
