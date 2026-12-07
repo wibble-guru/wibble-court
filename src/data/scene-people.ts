@@ -32,23 +32,17 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
     landscape: [{ who: 'defendant', box: [52.14, 14.25, 8.23, 26.83] }],
   },
   'L-08_judge-notebook': {
-    landscape: [
-      // 변호인·오지안은 I자 책상에 앞뒤로 붙어 앉아 한 조각 (#177)
-      { who: 'defense', box: [12.4, 20.17, 25.21, 29.97] },
-      { who: 'prosecutor', box: [62.97, 19.7, 25.68, 30.25] },
-    ],
+    // 가로 배경 그림에 인물이 함께 그려져 있다
+    landscape: [],
     portrait: [
       { who: 'defense', box: [2.34, 25.43, 42.83, 17.35] },
       { who: 'prosecutor', box: [54.73, 25.49, 43.15, 16.7] },
     ],
   },
   'L-09_verdict': {
-    // 기록장(L-08)과 같은 법정 그림이라 같은 조각을 쓴다 (가로는 자리도 같고, 세로는 배율 1.035·위로 72px 어긋남)
-    landscape: [
-      // 변호인·오지안은 I자 책상에 앞뒤로 붙어 앉아 한 조각 (#177)
-      { who: 'defense', box: [12.4, 20.17, 25.21, 29.97] },
-      { who: 'prosecutor', box: [62.97, 19.7, 25.68, 30.25] },
-    ],
+    // 세로는 기록장(L-08) 조각을 배율 1.035·위로 72px 어긋나게 쓴다
+    // 가로 배경 그림에 인물이 함께 그려져 있다
+    landscape: [],
     portrait: [
       { who: 'defense', box: [1.15, 22.01, 44.33, 17.96] },
       { who: 'prosecutor', box: [55.37, 22.07, 44.63, 17.28] },
