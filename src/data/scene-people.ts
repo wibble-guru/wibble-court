@@ -16,7 +16,7 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
     landscape: [
       { who: 'clerk', box: [47.19, 46.9, 5.42, 9.07] },
       { who: 'judge', box: [46.61, 36.26, 6.61, 10.64] },
-      { who: 'prosecutor', box: [20.47, 51.62, 9.06, 14.43] },
+      { who: 'prosecutor', box: [19.95, 50.97, 6.35, 16.19] },
       { who: 'defense', box: [67.45, 51.34, 11.3, 17.11] },
       { who: 'defendant', box: [78.75, 51.34, 9.79, 17.58] },
     ],
