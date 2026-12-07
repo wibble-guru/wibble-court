@@ -152,9 +152,12 @@ describe('결과 보기 데이터', () => {
     expect(view.details.facts.map((f) => f.value)).toEqual([40, 75, '무죄']);
   });
 
-  it('단일 성향이면 둘째 성향 소개를 보이지 않는다', () => {
+  it('단일 성향이어도 서버가 보낸 둘째 성향 소개를 소개 아래에 보인다 (#182)', () => {
     const single = parseResult({ ...response, blended: false })!;
-    expect(apiView(single, story, copy)).toMatchObject({ id: 'court-o', intro: ['서버 소개'] });
+    expect(apiView(single, story, copy)).toMatchObject({
+      id: 'court-o',
+      intro: ['서버 소개', '둘째 소개'],
+    });
   });
 
   it('게임 안 계산: 지금 규칙의 결과 id·제목', () => {
