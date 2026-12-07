@@ -33,26 +33,25 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   },
   'L-08_judge-notebook': {
     landscape: [
-      { who: 'defendant', box: [16.2, 17.95, 10.36, 18.41] },
-      { who: 'defense', box: [26.32, 19.13, 5.38, 12.22] },
-      { who: 'prosecutor', box: [74.43, 15.63, 7.19, 16.28] },
+      // 변호인·오지안은 I자 책상에 앞뒤로 붙어 앉아 한 조각 (#177)
+      { who: 'defense', box: [12.4, 20.17, 25.21, 29.97] },
+      { who: 'prosecutor', box: [62.97, 19.7, 25.68, 30.25] },
     ],
     portrait: [
-      { who: 'defendant', box: [12.43, 25.01, 18.17, 10.23] },
-      { who: 'defense', box: [26.57, 25.73, 9.03, 7.06] },
-      { who: 'prosecutor', box: [70.56, 23.22, 10.31, 9.93] },
+      { who: 'defense', box: [2.34, 25.43, 42.83, 17.35] },
+      { who: 'prosecutor', box: [54.73, 25.49, 43.15, 16.7] },
     ],
   },
   'L-09_verdict': {
+    // 기록장(L-08)과 같은 법정 그림이라 같은 조각을 쓴다 (가로는 자리도 같고, 세로는 배율 1.035·위로 72px 어긋남)
     landscape: [
-      { who: 'defendant', box: [15.73, 17.76, 11.25, 19.98] },
-      { who: 'defense', box: [26.61, 19.13, 5.98, 13.28] },
-      { who: 'prosecutor', box: [74.74, 14.06, 12.19, 22.76] },
+      // 변호인·오지안은 I자 책상에 앞뒤로 붙어 앉아 한 조각 (#177)
+      { who: 'defense', box: [12.4, 20.17, 25.21, 29.97] },
+      { who: 'prosecutor', box: [62.97, 19.7, 25.68, 30.25] },
     ],
     portrait: [
-      { who: 'defendant', box: [10.95, 21.36, 20.09, 11.31] },
-      { who: 'defense', box: [26.57, 22.14, 9.56, 7.78] },
-      { who: 'prosecutor', box: [71.63, 19.15, 10.31, 10.83] },
+      { who: 'defense', box: [1.15, 22.01, 44.33, 17.96] },
+      { who: 'prosecutor', box: [55.37, 22.07, 44.63, 17.28] },
     ],
   },
   'E-02_statements': {
