@@ -14,74 +14,70 @@ type ScenePeople = { landscape: PersonSprite[]; portrait?: PersonSprite[] };
 export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   'L-01_court': {
     landscape: [
-      { who: 'clerk', box: [43.49, 44.87, 13.49, 16.56] },
-      { who: 'judge', box: [46.8, 36.39, 6.28, 10.36] },
-      { who: 'prosecutor', box: [19.44, 50.8, 7.18, 12.75] },
-      { who: 'defense', box: [69.11, 42.09, 9.53, 25.07] },
-      { who: 'defendant', box: [78.65, 51.06, 12.55, 25.9] },
+      { who: 'clerk', box: [47.19, 46.9, 5.42, 9.07] },
+      { who: 'judge', box: [46.61, 36.26, 6.61, 10.64] },
+      { who: 'prosecutor', box: [20.47, 51.62, 9.06, 14.43] },
+      { who: 'defense', box: [67.45, 51.34, 11.3, 17.11] },
+      { who: 'defendant', box: [78.75, 51.34, 9.79, 17.58] },
     ],
     portrait: [
-      { who: 'clerk', box: [42.72, 39.65, 17.11, 7.24] },
-      { who: 'judge', box: [44.77, 33.45, 10.36, 6.14] },
-      { who: 'prosecutor', box: [15.41, 45.45, 13.28, 8.37] },
-      { who: 'defense', box: [55.26, 45.33, 25.29, 17.34] },
-      { who: 'defendant', box: [80.55, 45.81, 19.45, 17.64] },
+      { who: 'clerk', box: [44.53, 39.53, 11.48, 7.06] },
+      { who: 'judge', box: [44.31, 33.31, 11.8, 6.22] },
+      { who: 'prosecutor', box: [15.09, 45.45, 19.02, 10.35] },
+      { who: 'defense', box: [67.48, 46.83, 12.65, 8.67] },
+      { who: 'defendant', box: [80.13, 46.83, 11.26, 9.39] },
     ],
   },
   'L-04_officer-desk': {
-    landscape: [{ who: 'defendant', box: [52.03, 12.75, 8.07, 28.16] }],
+    landscape: [{ who: 'defendant', box: [52.14, 14.25, 8.23, 26.83] }],
   },
   'L-08_judge-notebook': {
     landscape: [
-      { who: 'defendant', box: [16.2, 17.95, 10.36, 18.41] },
-      { who: 'defense', box: [26.32, 19.13, 5.38, 12.22] },
-      { who: 'prosecutor', box: [74.43, 15.63, 7.19, 16.28] },
+      // 변호인·오지안은 I자 책상에 앞뒤로 붙어 앉아 한 조각 (#177)
+      { who: 'defense', box: [12.4, 20.17, 25.21, 29.97] },
+      { who: 'prosecutor', box: [62.97, 19.7, 25.68, 30.25] },
     ],
     portrait: [
-      { who: 'defendant', box: [12.43, 25.01, 18.17, 10.23] },
-      { who: 'defense', box: [26.57, 25.73, 9.03, 7.06] },
-      { who: 'prosecutor', box: [70.56, 23.22, 10.31, 9.93] },
+      { who: 'defense', box: [2.34, 25.43, 42.83, 17.35] },
+      { who: 'prosecutor', box: [54.73, 25.49, 43.15, 16.7] },
     ],
   },
   'L-09_verdict': {
+    // 기록장(L-08)과 같은 법정 그림이라 같은 조각을 쓴다 (가로는 자리도 같고, 세로는 배율 1.035·위로 72px 어긋남)
     landscape: [
-      { who: 'defendant', box: [15.73, 17.76, 11.25, 19.98] },
-      { who: 'defense', box: [26.61, 19.13, 5.98, 13.28] },
-      { who: 'prosecutor', box: [74.74, 14.06, 12.19, 22.76] },
+      // 변호인·오지안은 I자 책상에 앞뒤로 붙어 앉아 한 조각 (#177)
+      { who: 'defense', box: [12.4, 20.17, 25.21, 29.97] },
+      { who: 'prosecutor', box: [62.97, 19.7, 25.68, 30.25] },
     ],
     portrait: [
-      { who: 'defendant', box: [10.95, 21.36, 20.09, 11.31] },
-      { who: 'defense', box: [26.57, 22.14, 9.56, 7.78] },
-      { who: 'prosecutor', box: [71.63, 19.15, 10.31, 10.83] },
+      { who: 'defense', box: [1.15, 22.01, 44.33, 17.96] },
+      { who: 'prosecutor', box: [55.37, 22.07, 44.63, 17.28] },
     ],
   },
+  // 검사석 시점: 변호인·오지안은 책상 뒤에 나란히 앉아 한 조각 (#177)
   'E-02_statements': {
     landscape: [
-      { who: 'clerk', box: [10.36, 16.56, 7.86, 15.26] },
-      { who: 'han-yura', box: [37.08, 14.35, 7.18, 13.07] },
-      { who: 'defense', box: [56.52, 16.47, 6.58, 13.07] },
-      { who: 'defendant', box: [61.25, 15.17, 10.63, 18.87] },
+      { who: 'clerk', box: [9.58, 16.93, 8.39, 14.34] },
+      { who: 'han-yura', box: [37.03, 15.54, 8.02, 12.67] },
+      { who: 'defense', box: [56.51, 16.74, 14.17, 13.32] },
     ],
   },
   'E-05_sealed-statement': {
     landscape: [
-      { who: 'clerk', box: [18.75, 13.78, 6.04, 11.19] },
-      { who: 'defense', box: [55.38, 12.65, 5.2, 10.41] },
-      { who: 'defendant', box: [59.11, 11.56, 8.49, 15.08] },
+      { who: 'clerk', box: [18.96, 14.62, 5.63, 10.08] },
+      { who: 'defense', box: [55, 12.49, 11.93, 11.47] },
     ],
   },
   'E-06_printed-capture': {
     landscape: [
-      { who: 'clerk', box: [9.01, 16.47, 15.05, 14.99] },
-      { who: 'defense', box: [57.3, 16.58, 6.7, 12.54] },
-      { who: 'defendant', box: [62.4, 15.26, 10.21, 18.13] },
+      { who: 'clerk', box: [6.93, 17.21, 18.13, 15.26] },
+      { who: 'defense', box: [55.26, 16.65, 16.41, 17.85] },
     ],
   },
   'E-14_investigation-docs': {
     landscape: [
-      { who: 'clerk', box: [11.35, 16.65, 7.55, 14.99] },
-      { who: 'defense', box: [56.52, 16.47, 6.58, 13.07] },
-      { who: 'defendant', box: [61.25, 15.17, 10.63, 18.87] },
+      { who: 'clerk', box: [10.21, 16.65, 9.79, 16] },
+      { who: 'defense', box: [56.51, 16.84, 15.36, 17.11] },
     ],
   },
 };
