@@ -54,33 +54,30 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
       { who: 'prosecutor', box: [55.37, 22.07, 44.63, 17.28] },
     ],
   },
+  // 검사석 시점: 변호인·오지안은 책상 뒤에 나란히 앉아 한 조각 (#177)
   'E-02_statements': {
     landscape: [
-      { who: 'clerk', box: [10.36, 16.56, 7.86, 15.26] },
-      { who: 'han-yura', box: [37.08, 14.35, 7.18, 13.07] },
-      { who: 'defense', box: [56.52, 16.47, 6.58, 13.07] },
-      { who: 'defendant', box: [61.25, 15.17, 10.63, 18.87] },
+      { who: 'clerk', box: [9.58, 16.93, 8.39, 14.34] },
+      { who: 'han-yura', box: [37.03, 15.54, 8.02, 12.67] },
+      { who: 'defense', box: [56.51, 16.74, 14.17, 13.32] },
     ],
   },
   'E-05_sealed-statement': {
     landscape: [
-      { who: 'clerk', box: [18.75, 13.78, 6.04, 11.19] },
-      { who: 'defense', box: [55.38, 12.65, 5.2, 10.41] },
-      { who: 'defendant', box: [59.11, 11.56, 8.49, 15.08] },
+      { who: 'clerk', box: [18.96, 14.62, 5.63, 10.08] },
+      { who: 'defense', box: [55, 12.49, 11.93, 11.47] },
     ],
   },
   'E-06_printed-capture': {
     landscape: [
-      { who: 'clerk', box: [9.01, 16.47, 15.05, 14.99] },
-      { who: 'defense', box: [57.3, 16.58, 6.7, 12.54] },
-      { who: 'defendant', box: [62.4, 15.26, 10.21, 18.13] },
+      { who: 'clerk', box: [6.93, 17.21, 18.13, 15.26] },
+      { who: 'defense', box: [55.26, 16.65, 16.41, 17.85] },
     ],
   },
   'E-14_investigation-docs': {
     landscape: [
-      { who: 'clerk', box: [11.35, 16.65, 7.55, 14.99] },
-      { who: 'defense', box: [56.52, 16.47, 6.58, 13.07] },
-      { who: 'defendant', box: [61.25, 15.17, 10.63, 18.87] },
+      { who: 'clerk', box: [10.21, 16.65, 9.79, 16] },
+      { who: 'defense', box: [56.51, 16.84, 15.36, 17.11] },
     ],
   },
 };
