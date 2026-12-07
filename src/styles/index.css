@@ -1,11 +1,26 @@
 /*
  * Tailwind 는 preflight(리셋) 없이 theme + utilities 만 쓴다. 기존 화면 모양을 그대로 두기 위해서.
- * 리셋·body·SUIT 폰트는 @wibble-guru/boilerplate/base.css(main.tsx), 게임 테마 토큰은 ./tokens.css.
+ * 리셋·기본 글꼴은 @wibble-guru/boilerplate/base.css(main.tsx), 게임 테마 토큰은 ./tokens.css.
  */
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import './tokens.css';
+@import './entry-font.css';
+
+body {
+  /* 시작 화면의 글자가 먼저 준비되도록 하고, 나머지는 공통 글꼴을 쓴다. */
+  font-family:
+    'Wibble Court Entry',
+    'SUIT Variable',
+    'SUIT',
+    'Pretendard',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Apple SD Gothic Neo',
+    'Noto Sans KR',
+    sans-serif;
+}
 
 /* 테마 토큰을 Tailwind 클래스로도 쓸 수 있게 연결 (bg-surface, text-primary …) */
 @theme inline {

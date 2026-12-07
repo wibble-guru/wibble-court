@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
 import { SceneBackground } from '@/components/SceneBackground';
-import { PRELOAD_BGS, TITLE_BG, UI_IMAGES } from '@/data/assets';
+import { TITLE_BG } from '@/data/assets';
 import { TITLE_COPY } from '@/data/title';
 import { cx } from '@/lib/cx';
 import { prefersReducedMotion } from '@/lib/motion';
-import { preloadAll } from '@/lib/preload';
 import { useStory } from '@/store/story';
 import { PreloadBar } from './PreloadBar';
 import { TitleActions, type StartMode } from './TitleActions';
@@ -15,6 +14,7 @@ const INTRO_MS = 2000;
 
 type Props = {
   onStart: (mode: StartMode) => void;
+  onBackgroundReady: () => void;
   /** 시작을 눌러 암전 중이면 더 이상 입력을 받지 않는다 */
   leaving: boolean;
 };
@@ -24,7 +24,7 @@ type Props = {
  * - 등장: 배경 → 로그라인 → 제목 → 부제 → 버튼 (CSS animation-delay). 등장 중 클릭·키 입력이면 바로 최종 상태.
  * - 등장이 끝난 뒤 배경 클릭 / Enter: 저장이 있으면 이어서, 없으면 새로 시작.
  */
-export function TitleScreen({ onStart, leaving }: Props) {
+export function TitleScreen({ onStart, onBackgroundReady, leaving }: Props) {
   const hasSave = useStory((s) => s.save !== null);
   const [entered, setEntered] = useState(prefersReducedMotion);
   const [skipped, setSkipped] = useState(false);
@@ -40,9 +40,6 @@ export function TitleScreen({ onStart, leaving }: Props) {
     const timer = window.setTimeout(() => setEntered(true), INTRO_MS);
     return () => window.clearTimeout(timer);
   }, [entered]);
-
-  // 타이틀 배경이 뜨면 나머지 배경·UI 를 뒤에서 받기 시작한다
-  const startPreload = useCallback(() => preloadAll(PRELOAD_BGS, UI_IMAGES), []);
 
   const activate = useCallback(() => {
     if (leaving || confirming) return;
@@ -80,7 +77,7 @@ export function TitleScreen({ onStart, leaving }: Props) {
       onClick={activate}
     >
       <div className="scene-layer">
-        <SceneBackground id={TITLE_BG} onReady={startPreload} />
+        <SceneBackground id={TITLE_BG} onReady={onBackgroundReady} />
       </div>
       <div className="title-scrim" aria-hidden="true" />
 
