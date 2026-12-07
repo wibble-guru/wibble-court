@@ -9,6 +9,7 @@ import { Messenger } from '@/features/evidence/Messenger';
 import { DialogueBox } from '@/features/play/DialogueBox';
 import { Typewriter } from '@/features/play/Typewriter';
 import { preloadImage } from '@/lib/preload';
+import '@/features/play/play.css';
 import './truth.css';
 
 type Props = {
