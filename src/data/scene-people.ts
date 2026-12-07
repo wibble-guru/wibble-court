@@ -14,18 +14,18 @@ type ScenePeople = { landscape: PersonSprite[]; portrait?: PersonSprite[] };
 export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
   'L-01_court': {
     landscape: [
-      { who: 'clerk', box: [43.49, 44.87, 13.49, 16.56] },
-      { who: 'judge', box: [46.8, 36.39, 6.28, 10.36] },
-      { who: 'prosecutor', box: [19.44, 50.8, 7.18, 12.75] },
-      { who: 'defense', box: [69.11, 42.09, 9.53, 25.07] },
-      { who: 'defendant', box: [78.65, 51.06, 12.55, 25.9] },
+      { who: 'clerk', box: [47.19, 46.9, 5.42, 9.07] },
+      { who: 'judge', box: [46.61, 36.26, 6.61, 10.64] },
+      { who: 'prosecutor', box: [20.47, 51.62, 9.06, 14.43] },
+      { who: 'defense', box: [67.45, 51.34, 11.3, 17.11] },
+      { who: 'defendant', box: [78.75, 51.34, 9.79, 17.58] },
     ],
     portrait: [
-      { who: 'clerk', box: [42.72, 39.65, 17.11, 7.24] },
-      { who: 'judge', box: [44.77, 33.45, 10.36, 6.14] },
-      { who: 'prosecutor', box: [15.41, 45.45, 13.28, 8.37] },
-      { who: 'defense', box: [55.26, 45.33, 25.29, 17.34] },
-      { who: 'defendant', box: [80.55, 45.81, 19.45, 17.64] },
+      { who: 'clerk', box: [44.53, 39.53, 11.48, 7.06] },
+      { who: 'judge', box: [44.31, 33.31, 11.8, 6.22] },
+      { who: 'prosecutor', box: [15.09, 45.45, 19.02, 10.35] },
+      { who: 'defense', box: [67.48, 46.83, 12.65, 8.67] },
+      { who: 'defendant', box: [80.13, 46.83, 11.26, 9.39] },
     ],
   },
   'L-04_officer-desk': {
