@@ -7,11 +7,11 @@
   position: absolute;
   inset: 0;
   z-index: 3;
+  /* 제목 "재판 이후"는 카드(내레이션·마지막 화면) 바로 위에 붙여 둘이 한 덩어리로 가운데 */
   display: grid;
-  grid-template-rows: auto 1fr;
   justify-items: center;
-  align-items: center;
-  gap: var(--space-5);
+  align-content: center;
+  gap: var(--space-3);
   width: 100%;
   padding: max(40px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
   border: 0;
