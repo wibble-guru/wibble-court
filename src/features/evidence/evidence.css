@@ -302,6 +302,9 @@
 .evidence-modal.is-object {
   --obj-fill: 0.84;
   --obj-scale: 1.15;
+  /* 보이는 폭 (그림 높이 = 1000 기준). 기본은 그림 그대로, 늘릴 띠가 있는 물건은 아래에서 넓힌다 */
+  --obj-w: var(--obj-iw);
+  --obj-r: calc(var(--obj-w) / 1000);
 }
 .evidence-modal:has(.is-recorder) {
   --obj-max-h: 400px;
@@ -316,7 +319,21 @@
   --obj-max-h: 520px;
 }
 
-/* 머리·발이 물건 폭에 맞도록: 남는 높이(머리·장면·발 약 190px 뺀 값)에 상한을 둔 높이 × 그림 비율 */
+/* 넓힌 물건 (#할일 5): 휴대폰·종이는 띠만 늘려 기록 칸을 넓힌다 (ObjectArt) */
+.evidence-modal:has(.is-phone),
+.messenger-phone {
+  --obj-w: 720;
+}
+.evidence-modal:has(.is-paper) {
+  --obj-w: 1000;
+}
+@media not (max-aspect-ratio: 4/5) {
+  .evidence-modal:has(.is-paper) {
+    --obj-w: 1180;
+  }
+}
+
+/* 머리·발이 물건 폭에 맞도록: 남는 높이(머리·장면·발 약 150px 뺀 값)에 상한을 둔 높이 × 그림 비율 */
 .evidence-backdrop:has(.is-object) {
   container-type: size;
   /* 위쪽 증거 상자 아래에서 시작 */
@@ -330,7 +347,7 @@
     100cqw,
     max(
       420px,
-      min((100cqh - 190px) * var(--obj-fill), var(--obj-max-h, 520px) * var(--obj-scale)) *
+      min((100cqh - 150px) * var(--obj-fill), var(--obj-max-h, 520px) * var(--obj-scale)) *
         var(--obj-r)
     )
   );
@@ -375,10 +392,12 @@
 .evidence-object {
   position: relative;
   width: min(
-    88cqw,
+    100cqw,
     min(var(--obj-fill) * 100cqh, var(--obj-max-h, 520px) * var(--obj-scale)) * var(--obj-r)
   );
-  aspect-ratio: var(--obj-ratio);
+  aspect-ratio: var(--obj-w) / 1000;
+  /* 안쪽 여백·조각 폭을 높이 기준(0.1cqh = 그림 1px)으로 잰다 */
+  container-type: size;
   filter: drop-shadow(0 18px 28px rgb(0 0 0 / 0.55));
 }
 
@@ -390,8 +409,57 @@
   user-select: none;
 }
 
+/*
+ * 늘린 물건 그림 (ObjectArt): 왼쪽 끝 / 늘리는 띠 / 가운데 / 늘리는 띠 / 오른쪽 끝.
+ * 각 조각은 같은 그림을 배경으로 깔고 제 구간만 보인다. 띠는 늘어난 만큼(--k 배) 그림을 가로로 키운다.
+ */
+.evidence-art {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.evidence-art > span {
+  --u: 0.1cqh;
+  --extra: calc((var(--obj-w) - var(--obj-iw)) / 2);
+  flex: none;
+  height: 100%;
+  background: var(--obj-src) no-repeat 0 0 / calc(var(--obj-iw) * var(--u)) 100%;
+}
+
+.evidence-art .art-l {
+  width: calc(var(--sl-a) * var(--u));
+}
+
+.evidence-art .art-f1 {
+  --k: calc((var(--sl-b) - var(--sl-a) + var(--extra)) / (var(--sl-b) - var(--sl-a)));
+  width: calc((var(--sl-b) - var(--sl-a) + var(--extra)) * var(--u));
+  background-size: calc(var(--obj-iw) * var(--u) * var(--k)) 100%;
+  background-position: calc(var(--sl-a) * var(--u) * var(--k) * -1) 0;
+}
+
+.evidence-art .art-c {
+  width: calc((var(--sl-c) - var(--sl-b)) * var(--u));
+  background-position: calc(var(--sl-b) * var(--u) * -1) 0;
+}
+
+.evidence-art .art-f2 {
+  --k: calc((var(--sl-d) - var(--sl-c) + var(--extra)) / (var(--sl-d) - var(--sl-c)));
+  width: calc((var(--sl-d) - var(--sl-c) + var(--extra)) * var(--u));
+  background-size: calc(var(--obj-iw) * var(--u) * var(--k)) 100%;
+  background-position: calc(var(--sl-c) * var(--u) * var(--k) * -1) 0;
+}
+
+/* 남는 폭을 오른쪽 끝이 받아 반올림 틈이 생기지 않게 */
+.evidence-art .art-r {
+  flex: 1;
+  background-position: 100% 0;
+}
+
 .evidence-screen {
   position: absolute;
+  inset: calc(var(--scr-t) * 0.1cqh) calc(var(--scr-r) * 0.1cqh) calc(var(--scr-b) * 0.1cqh)
+    calc(var(--scr-l) * 0.1cqh);
   display: grid;
   /* 그림 화면 테두리의 초록 번짐을 덮는다 */
   margin: -2px;
@@ -406,11 +474,9 @@
   min-height: 0;
   margin: 0;
   padding: var(--space-4);
-  overflow-y: auto;
+  /* 스크롤은 .scroll-quiet: 막대 없이, 더 있는 쪽 끝만 흐려진다 */
+  --fade: 20px;
   list-style: none;
-  overscroll-behavior: contain;
-  /* 화면 아래로 더 있으면 끝이 흐려진다 (스크롤 힌트) */
-  mask-image: linear-gradient(#000 calc(100% - 20px), transparent);
 }
 
 .evidence-record li {
@@ -489,8 +555,8 @@
 
 /* 휴대폰: 어두운 메신저 화면, 대사는 말풍선 */
 .is-phone .evidence-screen {
-  /* 그림 화면의 둥근 모서리에 맞춘다 (가로 % / 세로 %) */
-  border-radius: 7% / 3%;
+  /* 그림 화면의 둥근 모서리에 맞춘다 (넓혀도 같은 둥글기: 높이 기준) */
+  border-radius: 2.8cqh;
   background: #15171c;
   color: #eceef2;
 }
@@ -549,12 +615,13 @@
   top: 0;
   left: 50%;
   z-index: 1;
-  width: 47%;
-  height: 7cqw;
-  border-radius: 0 0 3.5cqw 3.5cqw;
+  /* 크기는 물건 높이 기준(cqh — 화면 칸은 폭만 재는 컨테이너라 물건 틀을 본다): 폰을 넓혀도 노치는 그대로 */
+  width: 18.75cqh;
+  height: 2.8cqh;
+  border-radius: 0 0 1.4cqh 1.4cqh;
   background:
-    radial-gradient(circle at 70% 45%, #1f2a36 0 1.1cqw, transparent 1.2cqw),
-    linear-gradient(#1c1d22, #1c1d22) 45% 45% / 30% 0.9cqw no-repeat,
+    radial-gradient(circle at 70% 45%, #1f2a36 0 0.44cqh, transparent 0.48cqh),
+    linear-gradient(#1c1d22, #1c1d22) 45% 45% / 30% 0.36cqh no-repeat,
     #050506;
   content: '';
   pointer-events: none;
@@ -715,15 +782,19 @@
   outline: none;
 }
 
-/* 증거 보기의 크기 계산 대신 높이로 정한다: 대화창 위에 설 때는 작게, 무대를 차지할 때는 크게 */
+/*
+ * 증거 보기의 크기 계산 대신 높이로 정한다: 대화창 위에 설 때는 작게, 무대를 차지할 때는 크게.
+ * 물건 틀이 크기 컨테이너라 폭도 직접 준다 (높이 × 넓힌 비율)
+ */
 .messenger .evidence-object.messenger-phone {
+  --ph-h: min(42vh, 330px);
   display: block;
-  width: auto;
-  height: min(34vh, 300px);
+  width: calc(var(--ph-h) * var(--obj-w) / 1000);
+  height: var(--ph-h);
 }
 
 .messenger.is-full .evidence-object.messenger-phone {
-  height: min(70vh, 600px);
+  --ph-h: min(70vh, 600px);
 }
 
 @keyframes messenger-in {

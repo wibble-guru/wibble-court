@@ -117,18 +117,49 @@ const ICON_IDS: IconId[] = [
 /**
  * 증거 모달에서 기록을 얹는 물건 그림 (계획서 153, imggen). 배경은 투명.
  * screen = 글이 들어갈 화면·종이 부분, 그림 크기 대비 % [위, 오른쪽, 아래, 왼쪽]
+ * stretch = 가로로 넓혀 보일 때 늘리는 두 띠 [a, b, c, d] (그림 x px). [a, b]·[c, d] 만 늘리고
+ *   양 끝과 가운데 [b, c](종이 클립·폰 노치)는 비율을 지킨다. 보이는 폭은 CSS --obj-w (evidence.css)
  */
 export type EvidenceObject = 'recorder' | 'phone' | 'laptop' | 'paper';
 
-export const EVIDENCE_OBJECTS: Record<
-  EvidenceObject,
-  { w: number; h: number; screen: [number, number, number, number] }
-> = {
-  recorder: { w: 505, h: 1000, screen: [9.59, 8.74, 30.92, 8.74] },
-  phone: { w: 475, h: 1000, screen: [3, 8, 3.3, 8] }, // 노치는 CSS 로 다시 그림
-  laptop: { w: 1200, h: 917, screen: [5.48, 12.86, 40.34, 12.86] },
-  paper: { w: 647, h: 1000, screen: [24, 15, 10, 18] }, // 종이: 클립 아래 여백
+export type EvidenceObjectSpec = {
+  w: number;
+  h: number;
+  screen: [number, number, number, number];
+  stretch?: [number, number, number, number];
 };
+
+export const EVIDENCE_OBJECTS: Record<EvidenceObject, EvidenceObjectSpec> = {
+  recorder: { w: 505, h: 1000, screen: [9.59, 8.74, 30.92, 8.74] },
+  // 노치는 CSS 로 다시 그림
+  phone: { w: 475, h: 1000, screen: [3, 8, 3.3, 8], stretch: [60, 80, 395, 415] },
+  laptop: { w: 1200, h: 917, screen: [5.48, 12.86, 40.34, 12.86] },
+  // 종이: 클립 아래 여백. 클립(x 232~418)은 가운데 구간에
+  paper: { w: 647, h: 1000, screen: [24, 15, 10, 18], stretch: [200, 228, 422, 450] },
+};
+
+/**
+ * 물건 틀에 넣을 CSS 변수. 길이는 모두 "그림 높이 = 1000" 기준 수로 바꿔 넣고 CSS 가 0.1cqh 를 곱한다
+ * (폭을 늘려도 테두리·여백이 높이에 맞춰 그대로 있게).
+ */
+export function evidenceObjectVars(id: EvidenceObject): Record<string, string | number> {
+  const { w, h, screen, stretch } = EVIDENCE_OBJECTS[id];
+  const k = 1000 / h;
+  const iw = w * k;
+  const [t, r, b, l] = screen;
+  const vars: Record<string, string | number> = {
+    '--obj-iw': iw,
+    '--scr-t': t * 10,
+    '--scr-r': (r / 100) * iw,
+    '--scr-b': b * 10,
+    '--scr-l': (l / 100) * iw,
+    '--obj-src': `url("${evidenceObjectSrc(id)}")`,
+  };
+  stretch?.forEach((x, i) => {
+    vars[`--sl-${'abcd'[i]}`] = x * k;
+  });
+  return vars;
+}
 
 export const evidenceObjectSrc = (id: EvidenceObject) => `${BASE}assets/evidence/${id}.webp`;
 
