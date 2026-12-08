@@ -6,8 +6,13 @@ function press(key: string, mods: Partial<KeyPress> = {}): KeyPress {
 }
 
 describe('keyAction: 대사 단계 PC 키', () => {
-  it('대화창에서 Enter·Space·→ 는 다음 대사 (타자 효과 진행 여부와 상관없이)', () => {
-    for (const key of ['Enter', ' ', 'ArrowRight']) {
+  it('대화창에서 스페이스바는 대사 누름으로 처리한다', () => {
+    expect(keyAction(press(' '), 'panel')).toBe('press');
+    expect(keyAction(press(' '), 'other')).toBe('press');
+  });
+
+  it('대화창에서 Enter·→ 는 다음 대사', () => {
+    for (const key of ['Enter', 'ArrowRight']) {
       expect(keyAction(press(key), 'panel')).toBe('next');
       expect(keyAction(press(key), 'other')).toBe('next');
     }

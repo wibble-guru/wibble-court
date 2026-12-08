@@ -61,8 +61,7 @@ const UI_COPY = { nextLine: '다음 대사', confirm: '기록하기' };
  * - 생각 기록 질문(Q0, M65 …): 기록장 배경 위 종이 한 장 (features/thought)
  * - 왼쪽 위 저울 엠블럼(기록장, features/notebook) + 장면 제목 막대. 기록장이 열려 있는 동안 대사 넘김을 막는다
  * - 왼쪽 위 장면 제목 아래 증거 상자 (features/evidence). 칸·갈매기를 누르면 증거 모달, 떠 있는 동안 대사 넘김을 막는다
- * - PC 키: Enter·Space·→ 는 타자 효과가 진행 중이어도 바로 다음 대사, ← 는 이전 대사 (features/play/keys).
- *   마우스·터치 누름은 글자가 다 안 나왔으면 그 줄을 먼저 전부 보인다.
+ * - PC 키: Space 는 클릭과 같이 글자를 먼저 전부 표시하고, Enter·→ 는 다음 대사, ← 는 이전 대사.
  *   ← 는 마지막으로 답한 질문 뒤까지 (앞 장면 포함). 돌아간 대사와
  *   돌아온 뒤 다시 지나는 대사는 타자 효과 없이 전부 보인다 (runner Walk)
  * 바뀔 때마다 이어하기용으로 저장하고, 끝나면 저장을 지운다.
@@ -127,7 +126,7 @@ export function PlayScreen({ start, onEnd }: Props) {
 
   /** 에필로그는 타자 효과 없이 기록 카드라 한 번 누르면 다음 (features/epilogue) */
   const epilogue = cursor.at === 'line' && cursor.sceneId === 'EPILOGUE';
-  /** 다음 대사로 (타자 효과가 진행 중이어도). PC 키 Enter·Space·→ */
+  /** 다음 대사로 (타자 효과가 진행 중이어도). PC 키 Enter·→ */
   const next = useCallback(() => {
     if (!lineKey) return;
     // ← 로 돌아왔던 길이면 이미 본 대사라 바로 전부
@@ -135,7 +134,7 @@ export function PlayScreen({ start, onEnd }: Props) {
     setWalk(stepForward(walk));
   }, [lineKey, walk]);
 
-  /** 대화창 누름(마우스·터치): 글자가 다 안 나왔으면 그 줄을 먼저 전부, 다 나왔으면 다음 대사 */
+  /** 대화창 누름(마우스·터치·Space): 글자가 다 안 나왔으면 그 줄을 먼저 전부, 다 나왔으면 다음 대사 */
   const press = useCallback(() => {
     if (!lineKey) return;
     // 메신저가 화면을 차지한 대사와 에필로그 카드는 타자 효과가 없어 한 번에 다음
@@ -154,7 +153,7 @@ export function PlayScreen({ start, onEnd }: Props) {
   const reveal = useCallback(() => setRevealed(lineKey), [lineKey]);
 
   const panelRef = useRef<HTMLButtonElement>(null);
-  // PC 키 (features/play/keys): Enter·Space·→ = 다음 대사, ← = 이전 대사. 길게 눌러 반복은 무시.
+  // PC 키 (features/play/keys): Space = 대화창 누름, Enter·→ = 다음 대사, ← = 이전 대사. 길게 눌러 반복은 무시.
   // 레이아웃 효과로 다시 다는 이유: useEffect 는 다음 프레임에야 돌아, 한 프레임 안에 두 번 누르면
   // 두 번째가 지난 walk 로 넘겨 제자리가 된다 (빠르게 연타할 때)
   useLayoutEffect(() => {
@@ -166,11 +165,12 @@ export function PlayScreen({ start, onEnd }: Props) {
       e.preventDefault();
       if (e.repeat) return;
       if (action === 'back') back();
+      else if (action === 'press') press();
       else next();
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lineKey, next, back, modalOpen]);
+  }, [lineKey, next, press, back, modalOpen]);
 
   // 대사 단계에선 대화창에, 질문 단계에선 질문 제목에 포커스 (키보드·스크린리더가 길을 잃지 않게)
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -320,6 +320,7 @@ export function PlayScreen({ start, onEnd }: Props) {
               }
               onView={(id) => setEvidenceView({ id })}
               onClose={closeEvidence}
+              returnFocusRef={lineKey ? panelRef : undefined}
             />
           )}
           <Notebook
