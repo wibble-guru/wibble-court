@@ -158,13 +158,7 @@ export function localView(story: StoryState, copy: Copy): ResultView {
     insufficient,
     title: blend?.title ?? main.headline,
     summary: blend?.oneLine ?? main.oneLine,
-    intro: blend
-      ? [
-          blend.first,
-          AXIS_COPY[analysis.primary].introShort,
-          AXIS_COPY[analysis.secondary].introShort,
-        ]
-      : [main.intro],
+    intro: blend ? [blend.first, AXIS_COPY[analysis.secondary].introShort] : [main.intro],
     thinking: blend ? blend.thinking : [main.thinking],
     persuasion: blend?.persuasion ?? main.persuasion,
     strength: blend?.strength ?? main.strength,
