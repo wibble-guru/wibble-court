@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { EVIDENCE_OBJECTS, evidenceObjectSrc, iconSrc } from '@/data/assets';
+import { evidenceObjectVars, iconSrc } from '@/data/assets';
 import { EVIDENCE, gainedAt } from '@/data/evidence';
 import {
   OBJECT_OF,
@@ -16,8 +16,10 @@ import { sceneTitle } from '@/data/scene-title';
 import { SCENES } from '@/data/scenes';
 import type { EvidenceId, SceneId } from '@/engine/types';
 import { Emphasis } from '@/features/play/Typewriter';
+import { useScrollFade } from '@/lib/scroll-fade';
 
 import { EVIDENCE_COPY } from './copy';
+import { ObjectArt } from './ObjectArt';
 
 type Props = {
   /** 얻은 증거 (증거 상자와 같은 순서) */
@@ -41,6 +43,7 @@ const gainOf = (scene: SceneId) => SCENES[scene]?.gain;
  */
 export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: Props) {
   const dialogRef = useRef<HTMLElement>(null);
+  const fadeRef = useScrollFade<HTMLOListElement>();
   const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -65,16 +68,13 @@ export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: P
   const record = view ? recordLines(view, visited, cursor) : [];
   const mine = chatSides(record, view ? PHONE_OWNER[view] : undefined);
   const object = view ? OBJECT_OF[view] : null;
-  const spec = object ? EVIDENCE_OBJECTS[object] : null;
 
   return (
     <div className="evidence-backdrop" onClick={onClose}>
       <section
         ref={dialogRef}
-        className={spec ? 'evidence-modal is-object' : 'evidence-modal'}
-        style={
-          spec ? { '--obj-ratio': `${spec.w} / ${spec.h}`, '--obj-r': spec.w / spec.h } : undefined
-        }
+        className={object ? 'evidence-modal is-object' : 'evidence-modal'}
+        style={object ? evidenceObjectVars(object) : undefined}
         role="dialog"
         aria-modal="true"
         aria-label={item ? item.name : EVIDENCE_COPY.list}
@@ -103,21 +103,13 @@ export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: P
         {item && view ? (
           <div key={view} className="evidence-detail">
             {scene && <p className="evidence-detail-scene">{sceneTitle(scene)}</p>}
-            {object && spec && (
+            {object && (
               <div className="evidence-stage">
                 <div className={`evidence-object is-${object}`}>
-                  <img
-                    className="pixelated"
-                    src={evidenceObjectSrc(object)}
-                    alt=""
-                    draggable={false}
-                  />
-                  <div
-                    className="evidence-screen"
-                    style={{ inset: spec.screen.map((v) => `${v}%`).join(' ') }}
-                  >
+                  <ObjectArt object={object} />
+                  <div className="evidence-screen">
                     {record.length > 0 && (
-                      <ol className="evidence-record" tabIndex={0}>
+                      <ol ref={fadeRef} className="evidence-record scroll-quiet" tabIndex={0}>
                         {record.map((line, i) =>
                           line.kind === 'direction' ? (
                             <li key={i} className="is-direction">

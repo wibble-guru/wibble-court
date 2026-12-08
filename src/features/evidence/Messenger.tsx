@@ -1,6 +1,8 @@
 import type { Ref } from 'preact';
-import { EVIDENCE_OBJECTS, evidenceObjectSrc } from '@/data/assets';
+import { evidenceObjectVars } from '@/data/assets';
 import type { MessageInsert } from '@/data/evidence';
+
+import { ObjectArt } from './ObjectArt';
 
 type Props = {
   insert: MessageInsert;
@@ -18,18 +20,11 @@ type Props = {
  * 문구는 모두 대본 그대로 (data/evidence). 이름·시각은 대본 발언자 표기에 있는 것만.
  */
 export function Messenger({ insert, shown, onPress, pressLabel, buttonRef }: Props) {
-  const phone = EVIDENCE_OBJECTS.phone;
   // 증거 보기의 휴대폰과 같은 그림·화면 (받은 말풍선은 왼쪽 회색, 보낸 것은 오른쪽 파란색)
   const body = (
-    <span
-      className="evidence-object is-phone messenger-phone"
-      style={{ '--obj-ratio': `${phone.w} / ${phone.h}` }}
-    >
-      <img className="pixelated" src={evidenceObjectSrc('phone')} alt="" draggable={false} />
-      <span
-        className="evidence-screen"
-        style={{ inset: phone.screen.map((v) => `${v}%`).join(' ') }}
-      >
+    <span className="evidence-object is-phone messenger-phone" style={evidenceObjectVars('phone')}>
+      <ObjectArt object="phone" />
+      <span className="evidence-screen">
         <span className="evidence-record messenger-thread">
           {insert.bubbles.slice(0, shown).map((b, i) => (
             <span key={i} className={b.side === 'out' ? 'messenger-row is-mine' : 'messenger-row'}>
