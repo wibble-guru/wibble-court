@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import { evidenceObjectVars, iconSrc } from '@/data/assets';
 import { EVIDENCE, gainedAt } from '@/data/evidence';
 import {
@@ -32,6 +33,7 @@ type Props = {
   cursor: RecordCursor | null;
   onView: (id: EvidenceId | null) => void;
   onClose: () => void;
+  returnFocusRef?: RefObject<HTMLElement | null>;
 };
 
 const gainOf = (scene: SceneId) => SCENES[scene]?.gain;
@@ -39,24 +41,33 @@ const gainOf = (scene: SceneId) => SCENES[scene]?.gain;
 /**
  * 증거 모달 (계획서 55·59·153). 한 개 보기: 종류·이름, 얻은 장면 제목, 물건(녹음기·휴대폰·노트북·종이) 화면 위 기록
  * (대본 대사 그대로, 본 부분만). 목록: 얻은 증거 격자.
- * 떠 있는 동안 대사는 멈춘다 (PlayScreen). Esc·바깥·닫기로 닫고, 닫으면 열기 전 초점으로 돌아간다.
+ * 떠 있는 동안 대사는 멈춘다 (PlayScreen). Esc·바깥·닫기로 닫고, 닫으면 지정된 곳 또는 열기 전 초점으로 돌아간다.
  */
-export function EvidenceModal({ ids, view, visited, cursor, onView, onClose }: Props) {
+export function EvidenceModal({
+  ids,
+  view,
+  visited,
+  cursor,
+  onView,
+  onClose,
+  returnFocusRef,
+}: Props) {
   const dialogRef = useRef<HTMLElement>(null);
   const fadeRef = useScrollFade<HTMLOListElement>();
   const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     openerRef.current = document.activeElement as HTMLElement | null;
+    const returnFocus = returnFocusRef?.current;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('keydown', onKeyDown);
-      openerRef.current?.focus();
+      (returnFocus ?? openerRef.current)?.focus({ preventScroll: true });
     };
-  }, [onClose]);
+  }, [onClose, returnFocusRef]);
 
   // 열 때, 한 개 보기·목록을 오갈 때 모달 안으로 초점
   useEffect(() => {
