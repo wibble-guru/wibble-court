@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type * as ResultCopyModule from '@/data/result-copy';
 import { Emphasis } from '@/features/play/Typewriter';
+import { useScrollFade } from '@/lib/scroll-fade';
 import { ResultDetails } from './ResultDetails';
 import type { ResultView } from './view';
 import './result.css';
@@ -31,6 +32,7 @@ type Props = {
 export function ResultScreen({ view, actions }: Props) {
   const [copy, setCopy] = useState<Copy | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const fadeRef = useScrollFade<HTMLElement>();
 
   useEffect(() => {
     let alive = true;
@@ -41,88 +43,102 @@ export function ResultScreen({ view, actions }: Props) {
   }, []);
   useEffect(() => titleRef.current?.focus({ preventScroll: true }), [copy]);
 
-  if (!copy) return <main className="result-screen" aria-busy="true" />;
+  if (!copy) {
+    return (
+      <div className="result-page">
+        <main className="result-screen" aria-busy="true" />
+      </div>
+    );
+  }
   const { RESULT_COPY } = copy;
   const h = RESULT_COPY.headings;
 
+  // 바탕색은 바깥(result-page)에: 스크롤 칸 끝을 흐려도(.scroll-quiet) 바탕은 그대로
   return (
-    <main className="result-screen">
-      <header className="result-head">
-        <p className="result-question">{RESULT_COPY.question}</p>
-        <p className="result-narration">{RESULT_COPY.narration}</p>
-      </header>
+    <div className="result-page">
+      <main ref={fadeRef} className="result-screen scroll-quiet">
+        <header className="result-head">
+          <p className="result-question">{RESULT_COPY.question}</p>
+          <p className="result-narration">{RESULT_COPY.narration}</p>
+        </header>
 
-      <article className="result-card" aria-labelledby="result-title">
-        <h1 id="result-title" ref={titleRef} tabIndex={-1}>
-          {view.title}
-        </h1>
+        <article className="result-card" aria-labelledby="result-title">
+          <h1 id="result-title" ref={titleRef} tabIndex={-1}>
+            {view.title}
+          </h1>
 
-        {!view.insufficient && view.summary && (
-          <section className="result-summary">
-            <h2>{h.oneLine}</h2>
-            <p className="result-one">{view.summary}</p>
-          </section>
-        )}
-        {view.intro.map((paragraph, i) => (
-          <p key={i} className={i === 0 ? 'result-lead' : undefined}>
-            {paragraph}
-          </p>
-        ))}
+          {!view.insufficient && view.summary && (
+            <section className="result-summary">
+              <h2>{h.oneLine}</h2>
+              <p className="result-one">{view.summary}</p>
+            </section>
+          )}
+          {view.intro.map((paragraph, i) => (
+            <p key={i} className={i === 0 ? 'result-lead' : undefined}>
+              {paragraph}
+            </p>
+          ))}
 
-        {!view.insufficient && (
-          <>
-            {view.thinking.length > 0 && (
-              <section>
-                <h2>{h.thinking}</h2>
-                <div className="result-thinking">
-                  {view.thinking.map((paragraph, i) => (
-                    <p key={i}>{paragraph}</p>
-                  ))}
-                </div>
-              </section>
-            )}
-            {view.persuasion && (
-              <section>
-                <h2>{h.persuasion}</h2>
-                <p>
-                  <Emphasis text={view.persuasion} />
-                </p>
-              </section>
-            )}
-            <div className="result-pair">
-              {view.strength && (
+          {!view.insufficient && (
+            <>
+              {view.thinking.length > 0 && (
                 <section>
-                  <h2>{h.strength}</h2>
-                  <p>{view.strength}</p>
+                  <h2>{h.thinking}</h2>
+                  <div className="result-thinking">
+                    {view.thinking.map((paragraph, i) => (
+                      <p key={i}>{paragraph}</p>
+                    ))}
+                  </div>
                 </section>
               )}
-              {view.caution && (
+              {view.persuasion && (
                 <section>
-                  <h2>{h.caution}</h2>
-                  <p>{view.caution}</p>
+                  <h2>{h.persuasion}</h2>
+                  <p>
+                    <Emphasis text={view.persuasion} />
+                  </p>
                 </section>
               )}
-            </div>
-          </>
-        )}
+              <div className="result-pair">
+                {view.strength && (
+                  <section>
+                    <h2>{h.strength}</h2>
+                    <p>{view.strength}</p>
+                  </section>
+                )}
+                {view.caution && (
+                  <section>
+                    <h2>{h.caution}</h2>
+                    <p>{view.caution}</p>
+                  </section>
+                )}
+              </div>
+            </>
+          )}
 
-        {view.notes.map((note, i) => (
-          <p key={i} className="result-reason">
-            {note}
-          </p>
-        ))}
-        {view.change && <p className="result-change">{view.change}</p>}
-      </article>
+          {view.notes.map((note, i) => (
+            <p key={i} className="result-reason">
+              {note}
+            </p>
+          ))}
+          {view.change && <p className="result-change">{view.change}</p>}
+        </article>
 
-      <ResultDetails details={view.details} copy={copy} />
+        <ResultDetails details={view.details} copy={copy} />
 
-      <div className="result-actions">
-        {actions.map((action) => (
-          <button key={action.label} type="button" className="result-next" onClick={action.onClick}>
-            {action.label}
-          </button>
-        ))}
-      </div>
-    </main>
+        <div className="result-actions">
+          {actions.map((action) => (
+            <button
+              key={action.label}
+              type="button"
+              className="result-next"
+              onClick={action.onClick}
+            >
+              {action.label}
+            </button>
+          ))}
+        </div>
+      </main>
+    </div>
   );
 }

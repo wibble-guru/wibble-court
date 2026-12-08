@@ -183,3 +183,35 @@ body {
   margin: 0;
   color: var(--ink-2);
 }
+
+/*
+ * 조용한 스크롤 칸 (증거 기록·기록장·결과 화면). 막대는 숨기고 스크롤은 그대로.
+ * 글이 더 있는 쪽 끝만 흐리게 해서 더 있음을 알린다 — data-more-up/down 은 lib/scroll-fade 의 useScrollFade 가 붙인다.
+ */
+.scroll-quiet {
+  --fade: 28px;
+  --fade-up: 0px;
+  --fade-down: 0px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--fade-up),
+    #000 calc(100% - var(--fade-down)),
+    transparent
+  );
+}
+
+.scroll-quiet::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-quiet[data-more-up] {
+  --fade-up: var(--fade);
+}
+
+.scroll-quiet[data-more-down] {
+  --fade-down: var(--fade);
+}

@@ -3,6 +3,7 @@ import { TAB_LABELS, TAB_ORDER, type NotebookTab } from '@/data/notebook';
 import { buildNotebook } from '@/engine/notebook';
 import type { StoryState } from '@/engine/types';
 import { Emphasis } from '@/features/play/Typewriter';
+import { useScrollFade } from '@/lib/scroll-fade';
 import './notebook.css';
 
 /** 대본에 없는 화면 문구 (사용자 승인: 버튼 = 대본 7.1·7.2 의 낱말 "기록장", 닫기) */
@@ -25,6 +26,7 @@ export function Notebook({ story, open, onOpenChange, title }: Props) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const tabRefs = useRef<Partial<Record<NotebookTab, HTMLButtonElement | null>>>({});
   const wasOpenRef = useRef(false);
+  const fadeRef = useScrollFade<HTMLDivElement>();
   const book = useMemo(() => (open ? buildNotebook(story) : null), [open, story]);
 
   useEffect(() => {
@@ -112,29 +114,33 @@ export function Notebook({ story, open, onOpenChange, title }: Props) {
               </button>
             </header>
 
-            <div
-              id="notebook-panel"
-              className="notebook-list"
-              role="tabpanel"
-              aria-labelledby={`notebook-tab-${tab}`}
-              tabIndex={0}
-            >
-              <ol>
-                {book[tab].map((item, i) => (
-                  <li key={i} className="notebook-item">
-                    {item.lines.map((line, j) => (
-                      <p key={j}>
-                        {/* 나의 결정은 질문 제목, 나머지는 발언자 */}
-                        <span className={tab === 'decisions' ? 'notebook-q' : 'notebook-who'}>
-                          {line.speaker}
-                        </span>
-                        <Emphasis text={line.text} />
-                      </p>
-                    ))}
-                    <small className="notebook-source">{item.source}</small>
-                  </li>
-                ))}
-              </ol>
+            {/* 종이(배경·테두리)는 그대로, 안쪽 칸만 스크롤하며 끝을 흐린다 (.scroll-quiet) */}
+            <div className="notebook-sheet">
+              <div
+                ref={fadeRef}
+                id="notebook-panel"
+                className="notebook-list scroll-quiet"
+                role="tabpanel"
+                aria-labelledby={`notebook-tab-${tab}`}
+                tabIndex={0}
+              >
+                <ol>
+                  {book[tab].map((item, i) => (
+                    <li key={i} className="notebook-item">
+                      {item.lines.map((line, j) => (
+                        <p key={j}>
+                          {/* 나의 결정은 질문 제목, 나머지는 발언자 */}
+                          <span className={tab === 'decisions' ? 'notebook-q' : 'notebook-who'}>
+                            {line.speaker}
+                          </span>
+                          <Emphasis text={line.text} />
+                        </p>
+                      ))}
+                      <small className="notebook-source">{item.source}</small>
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
           </section>
         </div>
