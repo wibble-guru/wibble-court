@@ -5,6 +5,7 @@ import type { CharacterId } from './characters';
  * 배경 속 픽셀 인물 (계획서 105). 배경 그림에서 사람을 빼고 조각 그림으로 따로 얹는다.
  * 검사석 시점 증거 장면(E-*)은 법정(L-01)과 같은 배치: 왼쪽 뒤 재판장석(빈자리) 아래 서기석에 서기, 그 앞 증인석,
  * 맞은편 변호인석에 변호인(왼쪽)과 오지안(오른쪽) (#137).
+ * 법정(L-01) 양쪽 책상은 앞뒤로 긴 I자로 서로 마주 보고, 인물은 바깥쪽에서 가운데를 향해 앉는다.
  * box = 조각 그림의 자리, 배경 그림 크기 대비 % [왼쪽, 위, 폭, 높이].
  */
 export type PersonSprite = { who: CharacterId; box: [number, number, number, number] };
@@ -16,16 +17,16 @@ export const SCENE_PEOPLE: Partial<Record<BgId, ScenePeople>> = {
     landscape: [
       { who: 'clerk', box: [47.19, 46.9, 5.42, 9.07] },
       { who: 'judge', box: [46.61, 36.26, 6.61, 10.64] },
-      { who: 'prosecutor', box: [19.95, 50.97, 6.35, 16.19] },
-      { who: 'defense', box: [67.45, 51.34, 11.3, 17.11] },
-      { who: 'defendant', box: [78.75, 51.34, 9.79, 17.58] },
+      { who: 'prosecutor', box: [17.45, 51.62, 10.42, 22.39] },
+      { who: 'defense', box: [75, 51.99, 4.79, 22.02] },
+      { who: 'defendant', box: [79.79, 51.99, 8.23, 22.02] },
     ],
     portrait: [
       { who: 'clerk', box: [44.53, 39.53, 11.48, 7.06] },
       { who: 'judge', box: [44.31, 33.31, 11.8, 6.22] },
-      { who: 'prosecutor', box: [15.09, 45.45, 19.02, 10.35] },
-      { who: 'defense', box: [67.48, 46.83, 12.65, 8.67] },
-      { who: 'defendant', box: [80.13, 46.83, 11.26, 9.39] },
+      { who: 'prosecutor', box: [7.97, 48.74, 18.07, 13.76] },
+      { who: 'defense', box: [73.33, 47.25, 17, 12.56] },
+      { who: 'defendant', box: [82.15, 51.14, 12.96, 11.6] },
     ],
   },
   'L-04_officer-desk': {
