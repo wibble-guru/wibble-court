@@ -153,7 +153,7 @@ export function evidenceObjectVars(id: EvidenceObject): Record<string, string | 
     '--scr-r': (r / 100) * iw,
     '--scr-b': b * 10,
     '--scr-l': (l / 100) * iw,
-    '--obj-src': `url("${evidenceObjectSrc(id)}")`,
+    '--obj-src': `url("${absoluteUrl(evidenceObjectSrc(id))}")`,
   };
   stretch?.forEach((x, i) => {
     vars[`--sl-${'abcd'[i]}`] = x * k;
@@ -162,6 +162,13 @@ export function evidenceObjectVars(id: EvidenceObject): Record<string, string | 
 }
 
 export const evidenceObjectSrc = (id: EvidenceObject) => `${BASE}assets/evidence/${id}.webp`;
+
+/**
+ * CSS 변수에 넣는 그림 주소는 절대 주소로. 빌드는 상대 경로(base './')라 변수 속 url() 이
+ * 쓰이는 CSS 파일(assets/…css) 기준으로 풀려 assets/assets/… 를 찾는다 → 종이·휴대폰 그림이 안 보임
+ */
+const absoluteUrl = (src: string) =>
+  typeof document === 'undefined' ? src : new URL(src, document.baseURI).href;
 
 /** 미리 받을 그림 (UI 는 CSS 로 그려서 그림이 없다 — 계획서 83) */
 export const UI_IMAGES = [
