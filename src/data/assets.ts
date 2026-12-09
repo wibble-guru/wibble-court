@@ -131,7 +131,7 @@ export type EvidenceObjectSpec = {
 
 export const EVIDENCE_OBJECTS: Record<EvidenceObject, EvidenceObjectSpec> = {
   recorder: { w: 505, h: 1000, screen: [9.59, 8.74, 30.92, 8.74] },
-  // 노치는 CSS 로 다시 그림
+  // 화면 칸이 그림의 노치까지 덮는다 — 노치는 그리지 않는다
   phone: { w: 475, h: 1000, screen: [3, 8, 3.3, 8], stretch: [60, 80, 395, 415] },
   laptop: { w: 1200, h: 917, screen: [5.48, 12.86, 40.34, 12.86] },
   // 종이: 클립 아래 여백. 클립(x 232~418)은 가운데 구간에
