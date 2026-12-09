@@ -609,25 +609,6 @@
   font-size: 11px;
 }
 
-/* 화면 칸이 그림의 노치를 덮으니 같은 자리에 다시 그린다 (스피커·카메라 포함) */
-.is-phone .evidence-screen::before {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  z-index: 1;
-  /* 크기는 물건 높이 기준(cqh — 화면 칸은 폭만 재는 컨테이너라 물건 틀을 본다): 폰을 넓혀도 노치는 그대로 */
-  width: 18.75cqh;
-  height: 2.8cqh;
-  border-radius: 0 0 1.4cqh 1.4cqh;
-  background:
-    radial-gradient(circle at 70% 45%, #1f2a36 0 0.44cqh, transparent 0.48cqh),
-    linear-gradient(#1c1d22, #1c1d22) 45% 45% / 30% 0.36cqh no-repeat,
-    #050506;
-  content: '';
-  pointer-events: none;
-  translate: -50% 0;
-}
-
 /* 폰 화면이 좁을 때(손에 드는 크기로 줄였을 때): 여백·글을 줄여 말풍선 줄바꿈을 덜 한다 */
 @container (max-width: 200px) {
   .is-phone .evidence-record {
