@@ -1,3 +1,4 @@
+import { isGavelCue, music, playEffect } from '@/features/audio/audio';
 import { promptTitle } from '@/data/prompt-title';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Backdrop } from '@/components/Backdrop';
@@ -182,6 +183,9 @@ export function PlayScreen({ start, onEnd }: Props) {
   // 배경: 장면이 바뀌면 다음에 올 수 있는 장면들의 배경을 미리 받는다 (이미 받은 것은 캐시)
   const sceneId = cursor.at === 'end' ? null : cursor.sceneId;
   useEffect(() => {
+    music.setQuiet(sceneId === 'P00');
+  }, [sceneId]);
+  useEffect(() => {
     if (sceneId) upcomingBackgrounds(sceneId).forEach((id) => void preloadBackground(id));
     // 배경 속 픽셀 인물 조각 (#105, 데이터는 별도 청크)
     if (sceneId && people) people.preloadPeople(upcomingBackgrounds(sceneId));
@@ -202,6 +206,12 @@ export function PlayScreen({ start, onEnd }: Props) {
   const line = cursor.at === 'line' ? (sceneLines[cursor.index] ?? null) : null;
   /** 지금 대사의 대본 줄 번호 (조건부 대사를 빼고 보여 주므로 화면 순번과 다를 수 있다) */
   const lineIndex = line && sceneId ? (SCENES[sceneId]?.lines.indexOf(line) ?? -1) : -1;
+  const gavelPlayed = useRef(new Set<string>());
+  useEffect(() => {
+    if (!sceneId || !isGavelCue(sceneId, lineIndex) || gavelPlayed.current.has(sceneId)) return;
+    gavelPlayed.current.add(sceneId);
+    playEffect('gavel');
+  }, [sceneId, lineIndex]);
 
   // 증거: 이미 얻은 것 + 지금 장면에서 얻는 것 (장면에 들어가는 순간 나타남)
   const sceneGain = sceneId ? (SCENES[sceneId]?.gain ?? []) : [];
