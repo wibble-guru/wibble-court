@@ -98,6 +98,7 @@ type Props = {
  */
 export function NotebookWriting({ lines, onDone, inkId = '', onInk }: Props) {
   const doneRef = useRef(false);
+  const writingAudioRef = useRef<HTMLAudioElement | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
   const penRef = useRef<HTMLSpanElement>(null);
@@ -109,6 +110,7 @@ export function NotebookWriting({ lines, onDone, inkId = '', onInk }: Props) {
   const finish = () => {
     if (doneRef.current) return;
     doneRef.current = true;
+    writingAudioRef.current?.pause();
     onDone();
   };
 
@@ -144,9 +146,28 @@ export function NotebookWriting({ lines, onDone, inkId = '', onInk }: Props) {
   );
   const total = begin + writes.reduce((sum, d) => sum + MOVE + d, 0);
 
+  const rowsKey = rows.map((r) => r.text).join('\n');
+
+  // 실제 글자가 나타나는 시간에만 필기음을 재생한다.
+  useEffect(() => {
+    if (!rows.length || reduced || doneRef.current) return;
+    const audio = new Audio(`${BASE}assets/audio/writing.wav`);
+    audio.volume = 0.5;
+    writingAudioRef.current = audio;
+    const startSound = setTimeout(() => {
+      if (!doneRef.current) void audio.play().catch(() => undefined);
+    }, starts[0]);
+    const stopSound = setTimeout(() => audio.pause(), total);
+    return () => {
+      clearTimeout(startSound);
+      clearTimeout(stopSound);
+      audio.pause();
+      writingAudioRef.current = null;
+    };
+  }, [size, rowsKey, reduced]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // 펜 (#131): 바깥 겹은 줄을 따라 옮기고, 안쪽 겹은 펜 끝을 축으로 글자마다 까딱이며 기운다 (둘 다 transform, 같은 길이).
   // 종이 오른쪽 아래 밖에서 들어와 첫 줄에 내려앉고, 줄을 바꿀 땐 살짝 들었다 놓고, 다 쓰면 들어 올려 다시 밖으로
-  const rowsKey = rows.map((r) => r.text).join('\n');
   useEffect(() => {
     const pen = penRef.current;
     const nib = nibRef.current;

@@ -1,4 +1,5 @@
-import { useCallback, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { music, playEffect } from '@/features/audio/audio';
 import { FIRST_SCENE_BG, PRELOAD_BGS, UI_IMAGES } from '@/data/assets';
 import type { StoryState } from '@/engine/types';
 import { loadResult, loadView, type ResultChunk, type ResultView } from '@/features/result/load';
@@ -75,6 +76,19 @@ export function App() {
   const [curtain, setCurtain] = useState(false);
   const [startError, setStartError] = useState(false);
   const busyRef = useRef(false);
+  useEffect(() => {
+    const click = (event: MouseEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest('button'))
+        playEffect(target.closest('.is-confirm') ? 'confirm' : 'click');
+    };
+    document.addEventListener('click', click);
+    return () => document.removeEventListener('click', click);
+  }, []);
+  useEffect(() => {
+    if (screen.kind === 'title' || screen.kind === 'truth') music.stop();
+    else music.start();
+  }, [screen.kind]);
 
   /** 검게 덮고, 기다릴 것을 기다린 뒤 화면을 바꾸고, 걷는다 */
   const transition = useCallback(
@@ -106,6 +120,7 @@ export function App() {
   function start(mode: StartMode) {
     if (busyRef.current) return;
     setStartError(false);
+    music.start();
     const { save, clearStory } = useStory.getState();
     if (mode === 'continue' && save?.cursor.at === 'end') {
       // 결과 화면 / 진실 공개 선택에서 닫았으면 거기부터
@@ -123,7 +138,10 @@ export function App() {
       // 청크를 기다린 시간도 배경을 포함한 전체 대기 한도에 넣는다.
       const timeout = delay(FIRST_SCENE_WAIT_MS);
       const chunk = await preparePlay(timeout);
-      if (!chunk) return null;
+      if (!chunk) {
+        music.stop();
+        return null;
+      }
       const resumed = mode === 'continue' && save ? chunk.resumePlay(save) : null;
       const play = resumed ?? chunk.startPlay();
       const bg = chunk.backdropOf(play)?.bg ?? FIRST_SCENE_BG;
