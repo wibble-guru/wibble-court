@@ -22,7 +22,7 @@ export type BgId =
   | 'L-09_verdict';
 
 /** 타이틀 화면 배경 (index.html 에서 preload) */
-export const TITLE_BG: BgId = 'T-00_title';
+export const TITLE_BG: BgId = 'L-01_court';
 /** 시작 후 첫 장면 P00 배경 — 시작할 때 이것만은 꼭 받은 뒤 전환한다 */
 export const FIRST_SCENE_BG: BgId = 'L-01_court';
 
