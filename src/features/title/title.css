@@ -1,6 +1,6 @@
 /* 타이틀: 기존 법정 그림 위에 제목과 메뉴를 배치한다. */
 .title-screen {
-  --u: min(calc(100vw / 1920), calc(100vh / 1080));
+  --title-action-width: clamp(10rem, 20vw, 18rem);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -12,80 +12,80 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgb(25 16 14 / 0.96) 0%,
-    rgb(25 16 14 / 0.86) 18%,
-    transparent 55%
-  );
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgb(25 16 14 / 0.83) 0%,
+      rgb(25 16 14 / 0.62) 35%,
+      transparent 78%
+    ),
+    rgb(25 16 14 / 0.2);
 }
 
-.title-ui,
-.title-bottom {
+.title-content {
   position: absolute;
   inset: 0;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(12px, 3vh, 28px);
+  text-align: center;
   pointer-events: none;
 }
 
-.title-name {
-  position: absolute;
-  left: 5.2%;
-  bottom: 22%;
-  margin: 0;
-  padding-left: 0.45em;
-  border-left: 2px solid #b88462;
+.title-copy {
+  display: grid;
+  justify-items: center;
+  gap: clamp(6px, 1.3vh, 12px);
   color: #ffe1c7;
-  font-size: clamp(32px, 4.5vw, 76px);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
-  white-space: nowrap;
   text-shadow: 0 2px 12px rgb(0 0 0 / 0.5);
 }
 
-.title-controls {
-  position: absolute;
-  left: 5.2%;
-  bottom: 8%;
-  width: min(20%, 290px);
-  display: grid;
-  gap: var(--space-3);
-  pointer-events: auto;
+.title-name {
+  margin: 0;
+  font-size: clamp(30px, min(4.5vw, 8vh), 76px);
+  font-weight: 680;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  word-break: keep-all;
 }
 
-.title-actions {
-  display: grid;
-  gap: var(--space-1);
+.title-logline {
+  margin: 0;
+  padding-inline: 0.55em;
+  border-inline-start: 2px solid #b88462;
+  color: #f6e4d8;
+  font-size: clamp(16px, min(2.1vw, 5vh), 34px);
+  line-height: 1.35;
+}
+
+.title-logline q {
+  quotes: '“' '”';
+}
+
+.title-controls {
+  position: relative;
+  width: min(100%, var(--title-action-width));
+  pointer-events: auto;
 }
 
 .title-btn {
   appearance: none;
   width: 100%;
   min-height: 48px;
-  padding: 0;
+  padding: 0.55em 0.8em;
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: 6px;
   background: #eed2b8;
   font: inherit;
-  color: #241a18;
-  cursor: pointer;
-}
-
-.title-btn.is-primary {
-  border-color: transparent;
-}
-
-.title-btn .btn-frame,
-.title-btn .btn-face {
-  display: block;
-}
-
-.title-btn .btn-face {
-  padding: 0.55em 0.8em;
   font-size: clamp(16px, 1.7vw, 30px);
   font-weight: 500;
+  color: #241a18;
   text-align: center;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .title-btn:hover,
@@ -95,12 +95,10 @@
   outline-offset: 3px;
 }
 
-.title-btn.is-small .btn-face {
-  font-size: clamp(14px, 1.2vw, 22px);
-}
-
 .preload-bar {
-  width: 100%;
+  position: absolute;
+  inset-inline: 0;
+  top: calc(100% + var(--space-3));
   height: 2px;
   overflow: hidden;
   background: color-mix(in srgb, var(--gold) 22%, transparent);
@@ -119,27 +117,6 @@
   opacity: 0;
 }
 
-.title-confirm {
-  display: grid;
-  gap: var(--space-4);
-  padding: var(--space-5);
-  background: var(--ui-umber);
-  border: 1px solid var(--ui-brass);
-  cursor: default;
-}
-
-.title-confirm p {
-  margin: 0;
-  font-size: max(14px, calc(22 * var(--u)));
-  line-height: 1.5;
-  color: var(--paper);
-}
-
-.title-confirm-actions {
-  display: flex;
-  gap: var(--space-3);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .preload-bar,
   .preload-bar > span {
@@ -148,19 +125,19 @@
 }
 
 @media (max-aspect-ratio: 4/5) {
+  .title-screen {
+    --title-action-width: clamp(10rem, 48vw, 18rem);
+  }
+
   .title-name {
-    left: 6%;
-    bottom: 17%;
     font-size: clamp(30px, 8.5vw, 48px);
   }
 
-  .title-controls {
-    left: 6%;
-    bottom: max(6%, env(safe-area-inset-bottom));
-    width: min(48%, 300px);
+  .title-logline {
+    font-size: clamp(17px, 4.5vw, 23px);
   }
 
-  .title-btn .btn-face {
+  .title-btn {
     font-size: clamp(17px, 5vw, 23px);
   }
 }
