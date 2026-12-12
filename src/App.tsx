@@ -5,7 +5,6 @@ import type { StoryState } from '@/engine/types';
 import { loadResult, loadView, type ResultChunk, type ResultView } from '@/features/result/load';
 import { loadTruth, truthUnlocked, type Truth } from '@/features/truth/load';
 import type { Play } from '@/features/play/runner';
-import type { StartMode } from '@/features/title/TitleActions';
 import { TitleScreen } from '@/features/title/TitleScreen';
 import { cx } from '@/lib/cx';
 import { delay, prefersReducedMotion } from '@/lib/motion';
@@ -31,16 +30,11 @@ const FIRST_SCENE_WAIT_MS = 8000;
 const loadPlay = () => import('@/features/play/play-chunk');
 type PlayChunk = Awaited<ReturnType<typeof loadPlay>>;
 
-/** 타이틀 그림이 준비되면 본편 코드와 다음에 열 장면을 나머지 그림보다 먼저 받는다 */
+/** 타이틀 그림이 준비되면 본편 코드와 개정 장면을 나머지 그림보다 먼저 받는다 */
 function preloadAfterTitle() {
-  const { save } = useStory.getState();
-  if (!save) void preloadBackground(FIRST_SCENE_BG);
-  const priority = loadPlay()
-    .then((chunk) => {
-      const resumed = save && chunk.resumePlay(save);
-      return preloadBackground((resumed ? chunk.backdropOf(resumed)?.bg : null) ?? FIRST_SCENE_BG);
-    })
-    .catch(() => undefined);
+  const priority = Promise.all([preloadBackground(FIRST_SCENE_BG), loadPlay()]).catch(
+    () => undefined,
+  );
   // 우선 요청이 멈춰도 나머지 그림은 준비한다.
   void Promise.race([priority, delay(FIRST_SCENE_WAIT_MS)]).then(() =>
     preloadAll(PRELOAD_BGS, UI_IMAGES),
@@ -58,7 +52,7 @@ type Screen =
 /** 대본에 없는 문구 (사용자 승인): 결과 화면 다음 버튼, 보조기기용 "다음 대사" */
 const COPY = { next: '다음', nextLine: '다음 대사' };
 
-/** 장면을 끝낸 상태 저장 (이어하기) */
+/** 장면을 끝낸 상태 저장 */
 function saveEnd(next: 'RESULT' | 'TRUTH-GATE', story: StoryState) {
   useStory.getState().saveStory({ cursor: { at: 'end', next }, story });
 }
@@ -117,24 +111,12 @@ export function App() {
     return chunk;
   }, []);
 
-  function start(mode: StartMode) {
+  function start() {
     if (busyRef.current) return;
     setStartError(false);
     music.start();
-    const { save, clearStory } = useStory.getState();
-    if (mode === 'continue' && save?.cursor.at === 'end') {
-      // 결과 화면 / 진실 공개 선택에서 닫았으면 거기부터
-      if (save.cursor.next === 'RESULT') {
-        void transition({ kind: 'result', story: save.story }, withResult(save.story));
-        return;
-      }
-      if (save.cursor.next === 'TRUTH-GATE' && truthUnlocked(save.story)) {
-        void openTruth(save.story);
-        return;
-      }
-    }
     async function prepare(): Promise<Screen | null> {
-      if (mode === 'new' || !save) void preloadBackground(FIRST_SCENE_BG);
+      const background = preloadBackground(FIRST_SCENE_BG);
       // 청크를 기다린 시간도 배경을 포함한 전체 대기 한도에 넣는다.
       const timeout = delay(FIRST_SCENE_WAIT_MS);
       const chunk = await preparePlay(timeout);
@@ -142,12 +124,9 @@ export function App() {
         music.stop();
         return null;
       }
-      const resumed = mode === 'continue' && save ? chunk.resumePlay(save) : null;
-      const play = resumed ?? chunk.startPlay();
-      const bg = chunk.backdropOf(play)?.bg ?? FIRST_SCENE_BG;
-      await Promise.race([preloadBackground(bg), timeout]);
-      if (!resumed) clearStory();
-      return { kind: 'play', start: play, PlayScreen: chunk.PlayScreen };
+      await Promise.race([background, timeout]);
+      useStory.getState().clearStory();
+      return { kind: 'play', start: chunk.startPlay(), PlayScreen: chunk.PlayScreen };
     }
     void transition(prepare());
   }
