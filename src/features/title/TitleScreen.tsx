@@ -29,20 +29,16 @@ export function TitleScreen({ onStart, onBackgroundReady, leaving }: Props) {
   }, [activate]);
 
   return (
-    <main className="title-screen" onClick={activate}>
+    <main className="title-screen title-spotlight" onClick={activate}>
       <div className="scene-layer">
         <SceneBackground id={TITLE_BG} onReady={onBackgroundReady} />
       </div>
-      <div className="title-scrim" aria-hidden="true" />
 
       <div className="title-content">
-        <div className="title-copy">
-          <h1 className="title-name">{TITLE_COPY.title}</h1>
-          <p className="title-logline">
-            <q>{TITLE_COPY.logline}</q>
-          </p>
-        </div>
-
+        <h1 className="title-name" aria-label={TITLE_COPY.title}>
+          <span>12분 앞선</span>
+          <strong>자백</strong>
+        </h1>
         <div className="title-controls">
           <button
             className="title-btn"
@@ -54,6 +50,17 @@ export function TitleScreen({ onStart, onBackgroundReady, leaving }: Props) {
             }}
           >
             {TITLE_COPY.start}
+            <svg
+              aria-hidden="true"
+              width="32"
+              height="16"
+              viewBox="0 0 32 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+            >
+              <path d="M0 8h30m-7-7 7 7-7 7" />
+            </svg>
           </button>
           <PreloadBar />
         </div>
