@@ -1,98 +1,113 @@
-/* 타이틀: 기존 법정 그림 위에 제목과 메뉴를 배치한다. */
+/* Noto Serif KR subset for the two title-screen labels. OFL in public/assets/fonts. */
+@font-face {
+  font-family: 'Noto Serif KR Title';
+  src: url('../../styles/fonts/NotoSerifKR-Title.woff2') format('woff2');
+  font-weight: 600 700;
+  font-display: swap;
+}
+
 .title-screen {
-  --title-action-width: clamp(10rem, 20vw, 18rem);
+  --title-serif: 'Noto Serif KR Title', 'AppleMyungjo', Batang, serif;
+  --title-light: #efc28e;
   position: absolute;
   inset: 0;
   overflow: hidden;
-  color: #241a18;
+  color: var(--paper);
   cursor: pointer;
 }
 
-.title-scrim {
+/* 법정 조명은 그대로 두고 왼쪽의 재판석 윤곽만 살짝 어둡게 한다. */
+.title-screen .scene-layer::after {
+  content: '';
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(
-      ellipse at center,
-      rgb(25 16 14 / 0.83) 0%,
-      rgb(25 16 14 / 0.62) 35%,
-      transparent 78%
-    ),
-    rgb(25 16 14 / 0.2);
+  background: linear-gradient(70deg, rgb(14 7 3 / 64%), transparent 62%);
 }
 
 .title-content {
   position: absolute;
-  inset: 0;
-  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  inset-block-start: 42%;
+  inset-inline-start: max(7.4%, env(safe-area-inset-left));
   display: grid;
-  align-content: center;
-  justify-items: center;
-  gap: clamp(12px, 3vh, 28px);
-  text-align: center;
+  justify-items: start;
+  gap: clamp(16px, 4vh, 48px);
+  text-shadow: 0 2px 8px #21140e;
   pointer-events: none;
 }
 
-.title-copy {
-  display: grid;
-  justify-items: center;
-  gap: clamp(6px, 1.3vh, 12px);
-  color: #ffe1c7;
-  text-shadow: 0 2px 12px rgb(0 0 0 / 0.5);
-}
-
 .title-name {
-  margin: 0;
-  font-size: clamp(30px, min(4.5vw, 8vh), 76px);
-  font-weight: 680;
-  line-height: 1.15;
-  letter-spacing: -0.035em;
+  margin: 0 0 0 -0.045em;
+  font-family: var(--title-serif);
+  font-size: clamp(30px, min(6.95vw, 12.5vh), 144px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
   word-break: keep-all;
-}
-
-.title-logline {
-  margin: 0;
-  padding-inline: 0.55em;
-  border-inline-start: 2px solid #b88462;
-  color: #f6e4d8;
-  font-size: clamp(16px, min(2.1vw, 5vh), 34px);
-  line-height: 1.35;
-}
-
-.title-logline q {
-  quotes: '“' '”';
 }
 
 .title-controls {
   position: relative;
-  width: min(100%, var(--title-action-width));
   pointer-events: auto;
 }
 
 .title-btn {
-  appearance: none;
-  width: 100%;
-  min-height: 48px;
-  padding: 0.55em 0.8em;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: #eed2b8;
-  font: inherit;
-  font-size: clamp(16px, 1.7vw, 30px);
-  font-weight: 500;
-  color: #241a18;
-  text-align: center;
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2em;
+  padding: 0.7em 1.35em;
+  border: 1px solid rgb(255 212 168 / 28%);
+  border-radius: 3px;
+  background: linear-gradient(110deg, var(--ui-copper), #9d261d);
+  color: #fff8eb;
+  font-family: var(--title-serif);
+  font-size: clamp(17px, min(2.1vw, 3.75vh), 32px);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.title-btn:hover,
+.title-btn svg {
+  width: 1.55em;
+  height: auto;
+}
+
+.title-btn:is(:hover, :focus-visible) {
+  border-color: var(--title-light);
+  background: var(--ui-copper);
+}
+
 .title-btn:focus-visible {
-  background: #f7e2ce;
-  outline: 2px solid var(--paper);
-  outline-offset: 3px;
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.title-btn:active {
+  background: #98281e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .title-content {
+    animation: title-enter 0.55s ease-out;
+  }
+
+  .title-btn svg {
+    transition: transform 0.2s ease-out;
+  }
+
+  .title-btn:is(:hover, :focus-visible) svg {
+    transform: translateX(0.22em);
+  }
+}
+
+@keyframes title-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 
 .preload-bar {
@@ -124,20 +139,186 @@
   }
 }
 
+/* 정사각형에 가까운 화면에서도 인물과 마이크를 함께 남긴다. */
+@media (4/5 < aspect-ratio < 3/2) {
+  .title-screen .scene-bg {
+    object-position: 75% center;
+  }
+
+  .title-screen .scene-layer::after {
+    background: linear-gradient(transparent 40%, rgb(14 7 3 / 85%) 96%);
+  }
+
+  .title-content {
+    inset-block-start: auto;
+    inset-block-end: 10%;
+  }
+}
+
+/* 세로 그림은 증인석 아래에 제목과 손이 닿기 쉬운 시작 버튼을 모은다. */
 @media (max-aspect-ratio: 4/5) {
-  .title-screen {
-    --title-action-width: clamp(10rem, 48vw, 18rem);
+  .title-screen .scene-bg {
+    object-position: center 32%;
+  }
+
+  .title-screen .scene-layer::after {
+    background: linear-gradient(transparent 43%, rgb(14 7 3 / 78%) 94%);
+  }
+
+  .title-content {
+    inset-block-start: auto;
+    inset-block-end: max(8%, env(safe-area-inset-bottom));
+    inset-inline: max(7%, env(safe-area-inset-left)) max(7%, env(safe-area-inset-right));
+    justify-items: center;
+    gap: clamp(20px, 4vh, 40px);
   }
 
   .title-name {
-    font-size: clamp(30px, 8.5vw, 48px);
+    font-size: min(12.4vw, 7.5vh, 84px);
   }
 
-  .title-logline {
-    font-size: clamp(17px, 4.5vw, 23px);
+  .title-controls {
+    width: min(100%, 44vh, 460px);
   }
 
   .title-btn {
-    font-size: clamp(17px, 5vw, 23px);
+    width: 100%;
+    font-size: clamp(18px, 5vw, 26px);
+  }
+}
+
+/* 봉인된 진술서와 자백 스포트라이트 */
+.title-screen {
+  container-type: size;
+}
+.title-screen .title-content {
+  pointer-events: none;
+}
+.title-screen .title-controls {
+  pointer-events: auto;
+}
+.title-spotlight {
+  color: #ffefab;
+}
+.title-spotlight .scene-bg {
+  object-position: center;
+}
+.title-spotlight .scene-layer::after {
+  background:
+    radial-gradient(ellipse at 50% 55%, transparent 12%, #15090377 61%, #0f0704db),
+    linear-gradient(
+      #120906cb 0%,
+      #150803ca 28%,
+      transparent 47%,
+      transparent 61%,
+      #160904de 81%,
+      #100702 99%
+    );
+}
+.title-spotlight .title-content {
+  inset: 2.2% 0 auto;
+  align-items: center;
+  justify-items: center;
+  gap: 0;
+}
+.title-spotlight .title-name {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 5.7cqw;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+}
+.title-spotlight .title-name span {
+  font-size: 0.56em;
+  letter-spacing: 0.22em;
+  color: #ffebc4;
+  z-index: 1;
+}
+.title-spotlight .title-name strong {
+  position: relative;
+  font-size: 1.87em;
+  line-height: 1.13;
+  text-shadow:
+    0 0 0.1em #ffde83,
+    0 0 0.31em #ff970085,
+    0 0.035em 0.13em #1b0701;
+}
+.title-spotlight .title-name strong::before {
+  content: '';
+  position: absolute;
+  inset: -75% -45% -18%;
+  background: conic-gradient(
+    from 135deg at 50% 0%,
+    transparent 3deg,
+    #ffc47436 9deg,
+    #ffe2a487 45deg,
+    #ffc47436 81deg,
+    transparent 87deg
+  );
+  mask-image: linear-gradient(#000 48%, transparent);
+  filter: blur(0.065em);
+  pointer-events: none;
+}
+.title-spotlight .title-controls {
+  position: fixed;
+  bottom: 8%;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}
+.title-spotlight .title-btn {
+  background: none;
+  border: 0;
+  color: #ffe8b1;
+  font-size: clamp(18px, 2.8cqw, 48px);
+  letter-spacing: 0.12em;
+  text-shadow: 0 0 0.9em #fb9625aa;
+}
+.title-spotlight .title-btn::before,
+.title-spotlight .title-btn::after {
+  content: '';
+  width: 3.8em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #f9c588);
+}
+.title-spotlight .title-btn::after {
+  transform: scaleX(-1);
+}
+.title-spotlight .title-btn svg {
+  display: none;
+}
+@media (max-aspect-ratio: 4/5) {
+  .title-spotlight .scene-bg {
+    object-position: center;
+  }
+  .title-spotlight .scene-layer::after {
+    background:
+      radial-gradient(ellipse at 50% 51%, transparent 5%, #200e055e 45%, #160901e8 76%),
+      linear-gradient(
+        #1c0d07 17%,
+        #160902da 31%,
+        transparent 46%,
+        transparent 57%,
+        #190c05de 72%,
+        #1c0d07 80%
+      );
+  }
+  .title-spotlight .title-content {
+    inset: 8% 0 auto;
+  }
+  .title-spotlight .title-name {
+    font-size: 13cqw;
+    gap: 1.8cqw;
+  }
+  .title-spotlight .title-controls {
+    bottom: 13%;
+    width: 100%;
+  }
+  .title-spotlight .title-btn {
+    width: auto;
+    font-size: 6.1cqw;
   }
 }
