@@ -29,41 +29,36 @@ export function TitleScreen({ onStart, onBackgroundReady, leaving }: Props) {
   }, [activate]);
 
   return (
-    <main className="title-screen title-spotlight" onClick={activate}>
+    <main className="title-screen" onClick={activate}>
       <div className="scene-layer">
-        <SceneBackground id={TITLE_BG} onReady={onBackgroundReady} />
+        <div className="title-art">
+          <SceneBackground id={TITLE_BG} onReady={onBackgroundReady} />
+          <div className="title-clock" aria-hidden="true">
+            <div className="title-dial">
+              <div className="title-fill title-fill-right" />
+              <div className="title-fill title-fill-left" />
+              <div className="title-hand" />
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="title-content">
-        <h1 className="title-name" aria-label={TITLE_COPY.title}>
-          <span>12분 앞선</span>
-          <strong>자백</strong>
-        </h1>
-        <div className="title-controls">
-          <button
-            className="title-btn"
-            type="button"
-            disabled={leaving}
-            onClick={(e) => {
-              e.stopPropagation();
-              activate();
-            }}
-          >
-            {TITLE_COPY.start}
-            <svg
-              aria-hidden="true"
-              width="32"
-              height="16"
-              viewBox="0 0 32 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-            >
-              <path d="M0 8h30m-7-7 7 7-7 7" />
-            </svg>
-          </button>
-          <PreloadBar />
-        </div>
+      <h1 className="title-name" aria-label={TITLE_COPY.title}>
+        12분 앞선 <span>자백</span>
+      </h1>
+      <div className="title-controls">
+        <button
+          className="title-btn"
+          type="button"
+          disabled={leaving}
+          onClick={(e) => {
+            e.stopPropagation();
+            activate();
+          }}
+        >
+          {TITLE_COPY.start}
+        </button>
+        <PreloadBar />
       </div>
     </main>
   );

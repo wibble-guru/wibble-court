@@ -6,6 +6,7 @@ import { CHARACTER_IDS, portraitSrc } from './characters';
  */
 
 export type BgId =
+  | 'T-02_clock'
   | 'T-00_title'
   | 'L-01_court'
   | 'R-01_recorder'
@@ -22,7 +23,7 @@ export type BgId =
   | 'L-09_verdict';
 
 /** 타이틀 화면 배경 (index.html 에서 preload) */
-export const TITLE_BG: BgId = 'E-05_sealed-statement';
+export const TITLE_BG: BgId = 'T-02_clock';
 /** 시작 후 첫 장면 P00 배경 — 시작할 때 이것만은 꼭 받은 뒤 전환한다 */
 export const FIRST_SCENE_BG: BgId = 'L-01_court';
 
