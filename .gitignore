@@ -32,3 +32,6 @@ CLAUDE.local.md
 
 # 이미지 원본 (WebP 변환 전)
 raw-assets
+
+# 서버에서만 전송할 빌드 진입점
+/private/game-entry.txt
