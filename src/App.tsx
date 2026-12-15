@@ -98,7 +98,10 @@ export function App() {
         ]);
         if (ready) {
           setScreen(ready);
-          if (ready.kind === 'result' && !ready.after) window.dispatchEvent(new Event('game:complete'));
+          if (ready.kind === 'result' && !ready.after) {
+            const resultCode = views.get(ready.story)?.id;
+            window.dispatchEvent(new CustomEvent('game:complete', { detail: { resultCode } }));
+          }
         }
       } finally {
         setCurtain(false);

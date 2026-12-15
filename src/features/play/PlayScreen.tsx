@@ -231,7 +231,31 @@ export function PlayScreen({ start, onEnd }: Props) {
     return () => clearTimeout(clear);
   }, [thought]);
   const promptKey = prompt && cursor.at === 'prompt' ? `${cursor.sceneId}:${prompt.id}` : '';
-  const onSubmit = (input: AnswerInput) => setWalk((w) => answerWalk(w, input));
+  // 분기마다 질문 수가 달라 판에서 실제로 표시된 항목의 순번을 사용한다.
+  const fieldSteps = useRef(new Map<string, number>());
+  useLayoutEffect(() => {
+    if (!promptKey || !prompt) return;
+    for (const field of prompt.fields) {
+      const key = promptKey + ':' + field.target;
+      if (fieldSteps.current.has(key)) continue;
+      const step = fieldSteps.current.size + 1;
+      fieldSteps.current.set(key, step);
+      window.dispatchEvent(new CustomEvent('game:step', { detail: { step } }));
+    }
+  }, [prompt, promptKey]);
+  const onSubmit = (input: AnswerInput) => {
+    for (const field of prompt?.fields ?? []) {
+      const step = fieldSteps.current.get(promptKey + ':' + field.target);
+      const value = input[field.target];
+      const option = field.kind === 'slider'
+        ? Math.min(5, 1 + Math.floor(Number(value) / 20))
+        : 1 + field.options.findIndex((o) => (o.value ?? o.key) === value);
+      if (step && option > 0) {
+        window.dispatchEvent(new CustomEvent('game:answer', { detail: { step, option } }));
+      }
+    }
+    setWalk((w) => answerWalk(w, input));
+  };
 
   return (
     <main className="play-screen">
