@@ -96,7 +96,10 @@ export function App() {
           delay(prefersReducedMotion() ? 0 : CURTAIN_MS),
           waitFor,
         ]);
-        if (ready) setScreen(ready);
+        if (ready) {
+          setScreen(ready);
+          if (ready.kind === 'result' && !ready.after) window.dispatchEvent(new Event('game:complete'));
+        }
       } finally {
         setCurtain(false);
         busyRef.current = false;
@@ -113,6 +116,7 @@ export function App() {
 
   function start() {
     if (busyRef.current) return;
+    window.dispatchEvent(new Event('game:start'));
     setStartError(false);
     music.start();
     async function prepare(): Promise<Screen | null> {
