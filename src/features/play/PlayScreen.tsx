@@ -247,9 +247,10 @@ export function PlayScreen({ start, onEnd }: Props) {
     for (const field of prompt?.fields ?? []) {
       const step = fieldSteps.current.get(promptKey + ':' + field.target);
       const value = input[field.target];
-      const option = field.kind === 'slider'
-        ? Math.min(5, 1 + Math.floor(Number(value) / 20))
-        : 1 + field.options.findIndex((o) => (o.value ?? o.key) === value);
+      const option =
+        field.kind === 'slider'
+          ? Math.min(5, 1 + Math.floor(Number(value) / 20))
+          : 1 + field.options.findIndex((o) => (o.value ?? o.key) === value);
       if (step && option > 0) {
         window.dispatchEvent(new CustomEvent('game:answer', { detail: { step, option } }));
       }
