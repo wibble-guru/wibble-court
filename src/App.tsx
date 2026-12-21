@@ -58,8 +58,8 @@ function saveEnd(next: 'RESULT' | 'TRUTH-GATE', story: StoryState) {
 
 /**
  * 화면 전환만 맡는다: 타이틀 → 플레이 → 엔딩 → 결과(RESULT) → 에필로그 → 진실 공개 선택(TRUTH-GATE)
- *   → (A) TRUTH-01 ~ TRUTH-END → "결과 다시 보기" / "처음부터 재판하기"   (B) "결과만 보관하고 종료하기"
- * 진실 공개 뒤에도 결과는 게임 안에서 다시 볼 수 있고, 처음부터를 누르면 타이틀로 돌아간다.
+ *   → (A) TRUTH-01 ~ TRUTH-END → "결과 다시 보기"   (B) "결과만 보관하고 종료하기"
+ * 진실 공개 뒤에도 결과는 게임 안에서 다시 볼 수 있다.
  * 사이트 연결·막힌 화면·테마 반영은 main.tsx 의 WibbleFrame(@wibble-guru/boilerplate)이 맡는다.
  */
 export function App() {
@@ -150,12 +150,8 @@ export function App() {
 
   // 같은 판으로 돌아올 때는 처음 읽어 둔 판정과 설명을 유지한다.
   const finish = useCallback(
-    (story: StoryState, then: 'result' | 'title', truthSeen: boolean) => {
+    (story: StoryState, truthSeen: boolean) => {
       useStory.getState().clearStory();
-      if (then === 'title') {
-        void transition({ kind: 'title' });
-        return;
-      }
       void transition(
         loadTruth().then((truth) => ({
           kind: 'result' as const,
@@ -204,11 +200,8 @@ export function App() {
   function resultActions(screen: Extract<Screen, { kind: 'result' }>): Action[] {
     const { story, after } = screen;
     if (!after) return [{ label: COPY.next, onClick: () => toEpilogue(story) }];
-    const B = after.truth.TRUTH_BUTTONS;
-    return [
-      ...(after.truthSeen ? [] : [{ label: B.view, onClick: () => void openTruth(story, true) }]),
-      { label: B.restart, onClick: () => void transition({ kind: 'title' }) },
-    ];
+    if (after.truthSeen) return [];
+    return [{ label: after.truth.TRUTH_BUTTONS.view, onClick: () => void openTruth(story, true) }];
   }
 
   return (
@@ -226,9 +219,8 @@ export function App() {
           story={screen.story}
           skipGate={screen.skipGate}
           nextLabel={COPY.nextLine}
-          onSkip={() => void finish(screen.story, 'result', false)}
-          onResult={() => void finish(screen.story, 'result', true)}
-          onRestart={() => void finish(screen.story, 'title', true)}
+          onSkip={() => void finish(screen.story, false)}
+          onResult={() => void finish(screen.story, true)}
         />
       )}
       {startError && !curtain && (

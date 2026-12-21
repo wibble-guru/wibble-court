@@ -30,7 +30,7 @@ pnpm preview      # 운영 빌드라 단독으로 열면 막힌 화면이 나옵
 2. 판정 화면에서 판정서 PNG 저장과 [게임 링크](https://www.wibble.guru/t/12-minute-confession) 공유 및 복사 가능
 
 - **운영 빌드는 사이트 안에서만 실행됩니다.** 주소를 직접 열거나, 다른 페이지가 iframe으로 띄워서 8초 안에 `init`이 오지 않으면 게임 대신 "위블에서 플레이하기" 안내(`VITE_SITE_URL`, 기본 https://wibble.guru)를 보여 줍니다. 사이트가 늦게 떠서 그 뒤에 `init`이 오면 그대로 이어서 시작합니다.
-- 진실 공개를 건너뛰거나 다 보고 나서 같은 판정을 다시 볼 수 있습니다. 다시 시작하면 게임 안의 타이틀로 돌아갑니다. 공유 주소에는 사건의 진실이나 답변을 담지 않습니다.
+- 진실 공개를 건너뛰거나 다 보고 나서 같은 판정을 다시 볼 수 있습니다. 공유 주소에는 사건의 진실이나 답변을 담지 않습니다.
 - 운영 빌드에는 `VITE_ALLOWED_HOST_ORIGINS=https://<사이트 도메인>`을 넣어 다른 페이지의 `init`을 무시하세요.
 - 배포 서버 응답 헤더: `Content-Security-Policy: frame-ancestors https://<사이트 도메인>` (`X-Frame-Options`는 빼기).
 

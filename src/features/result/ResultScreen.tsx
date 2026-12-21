@@ -20,7 +20,7 @@ export function loadResultCopy(): Promise<Copy> {
 type Props = {
   /** 결과 보기 데이터 (view.ts — 결과 API 응답 또는 게임 안 계산) */
   view: ResultView;
-  /** 아래 버튼들: 처음엔 [다음](에필로그), 진실 공개 선택 뒤엔 [진실 보기] [처음부터 재판하기] */
+  /** 에필로그로 진행하거나 건너뛴 진실을 확인한다. 끝까지 읽은 뒤에는 판정만 남는다. */
   actions: { label: string; onClick: () => void }[];
 };
 
@@ -129,18 +129,20 @@ export function ResultScreen({ view, actions }: Props) {
 
         <ResultDetails details={view.details} copy={copy} />
 
-        <div className="result-actions">
-          {actions.map((action) => (
-            <button
-              key={action.label}
-              type="button"
-              className="result-next"
-              onClick={action.onClick}
-            >
-              {action.label}
-            </button>
-          ))}
-        </div>
+        {actions.length > 0 && (
+          <div className="result-actions">
+            {actions.map((action) => (
+              <button
+                key={action.label}
+                type="button"
+                className="result-next"
+                onClick={action.onClick}
+              >
+                {action.label}
+              </button>
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );
