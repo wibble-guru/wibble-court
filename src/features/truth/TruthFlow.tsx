@@ -23,8 +23,6 @@ type Props = {
   onSkip: () => void;
   /** TRUTH-END "내 사고 성향 결과 다시 보기" — 이미 계산한 결과, 재계산 없음 */
   onResult: () => void;
-  /** TRUTH-END "처음부터 재판하기" */
-  onRestart: () => void;
 };
 
 /**
@@ -32,15 +30,7 @@ type Props = {
  * 대사는 본편 대화창으로, 연출 줄은 띄우지 않는다. TRUTH-END 의 후일담은 판결에 맞는 것만.
  * 정답·오답 표시 없음, 점수·판결·확신도는 바꾸지 않는다 (11.1).
  */
-export function TruthFlow({
-  truth,
-  story,
-  skipGate,
-  nextLabel,
-  onSkip,
-  onResult,
-  onRestart,
-}: Props) {
+export function TruthFlow({ truth, story, skipGate, nextLabel, onSkip, onResult }: Props) {
   const scenes = truth.TRUTH_SCENES;
   const [sceneIndex, setSceneIndex] = useState(skipGate ? 1 : 0);
   const [lineIndex, setLineIndex] = useState(0);
@@ -158,19 +148,14 @@ export function TruthFlow({
                 </button>
               </>
             ) : (
-              <>
-                <button
-                  ref={firstButtonRef}
-                  type="button"
-                  className="truth-button"
-                  onClick={onResult}
-                >
-                  {B.again}
-                </button>
-                <button type="button" className="truth-button is-quiet" onClick={onRestart}>
-                  {B.restart}
-                </button>
-              </>
+              <button
+                ref={firstButtonRef}
+                type="button"
+                className="truth-button"
+                onClick={onResult}
+              >
+                {B.again}
+              </button>
             )}
           </div>
         )}

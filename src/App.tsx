@@ -10,7 +10,6 @@ import { cx } from '@/lib/cx';
 import { delay, prefersReducedMotion } from '@/lib/motion';
 import { preloadAll, preloadBackground } from '@/lib/preload';
 import { useStory } from '@/store/story';
-import { game } from '@/wibble';
 
 /** 받아 둔 결과 화면 청크 (#115)와 판마다의 결과 보기 데이터 (#117). 결과 화면으로 넘어가기 전에 채운다 */
 let result: ResultChunk | null = null;
@@ -45,7 +44,7 @@ type Action = { label: string; onClick: () => void };
 type Screen =
   | { kind: 'title' }
   | { kind: 'play'; start: Play; PlayScreen: PlayChunk['PlayScreen'] }
-  /** after = 진실 공개 선택 이후(단독 실행)에 다시 보는 결과. 재계산 없음 */
+  /** after = 진실 공개 선택 이후에 다시 보는 결과. 재계산 없음 */
   | { kind: 'result'; story: StoryState; after?: { truth: Truth; truthSeen: boolean } }
   | { kind: 'truth'; story: StoryState; truth: Truth; skipGate?: boolean };
 
@@ -59,10 +58,8 @@ function saveEnd(next: 'RESULT' | 'TRUTH-GATE', story: StoryState) {
 
 /**
  * 화면 전환만 맡는다: 타이틀 → 플레이 → 엔딩 → 결과(RESULT) → 에필로그 → 진실 공개 선택(TRUTH-GATE)
- *   → (A) TRUTH-01 ~ TRUTH-END → "결과 다시 보기" / "처음부터 재판하기"   (B) "결과만 보관하고 종료하기"
- * 결과 전송은 마지막에 한 번 (사용자 결정): 사이트 안이면 sendResult 하자마자 사이트가 결과 페이지로 이동하므로,
- * 진실 공개 선택 뒤 이야기를 떠나는 버튼(B, 결과 다시 보기, 처음부터)에서 보낸다.
- * 단독 실행이면 결과 화면으로 돌아오고, 진실을 안 봤으면 "진실 보기"가 남는다 (대본 TRUTH-GATE B).
+ *   → (A) TRUTH-01 ~ TRUTH-END → "결과 다시 보기"   (B) "결과만 보관하고 종료하기"
+ * 진실 공개 뒤에도 결과는 게임 안에서 다시 볼 수 있다.
  * 사이트 연결·막힌 화면·테마 반영은 main.tsx 의 WibbleFrame(@wibble-guru/boilerplate)이 맡는다.
  */
 export function App() {
@@ -151,20 +148,17 @@ export function App() {
     [transition],
   );
 
-  /**
-   * 결과 전송 (진실 공개 선택 뒤, 이야기를 떠날 때). 사이트면 사이트가 이동한다.
-   * 단독 실행이면 처음부터는 타이틀, 그 밖에는 결과 화면(진실을 안 봤으면 진실 보기 버튼)으로.
-   */
+  // 같은 판으로 돌아올 때는 처음 읽어 둔 판정과 설명을 유지한다.
   const finish = useCallback(
-    async (story: StoryState, then: 'result' | 'title', truthSeen: boolean) => {
-      const [view, truth] = await Promise.all([withResult(story), loadTruth()]);
-      const sent = game.sendResult(view.id, view.content);
+    (story: StoryState, truthSeen: boolean) => {
       useStory.getState().clearStory();
-      if (sent) return;
       void transition(
-        then === 'title'
-          ? { kind: 'title' }
-          : { kind: 'result', story, after: { truth, truthSeen } },
+        loadTruth().then((truth) => ({
+          kind: 'result' as const,
+          story,
+          after: { truth, truthSeen },
+        })),
+        views.has(story) ? undefined : withResult(story),
       );
     },
     [transition],
@@ -206,11 +200,8 @@ export function App() {
   function resultActions(screen: Extract<Screen, { kind: 'result' }>): Action[] {
     const { story, after } = screen;
     if (!after) return [{ label: COPY.next, onClick: () => toEpilogue(story) }];
-    const B = after.truth.TRUTH_BUTTONS;
-    return [
-      ...(after.truthSeen ? [] : [{ label: B.view, onClick: () => void openTruth(story, true) }]),
-      { label: B.restart, onClick: () => void transition({ kind: 'title' }) },
-    ];
+    if (after.truthSeen) return [];
+    return [{ label: after.truth.TRUTH_BUTTONS.view, onClick: () => void openTruth(story, true) }];
   }
 
   return (
@@ -228,9 +219,8 @@ export function App() {
           story={screen.story}
           skipGate={screen.skipGate}
           nextLabel={COPY.nextLine}
-          onSkip={() => void finish(screen.story, 'result', false)}
-          onResult={() => void finish(screen.story, 'result', true)}
-          onRestart={() => void finish(screen.story, 'title', true)}
+          onSkip={() => void finish(screen.story, false)}
+          onResult={() => void finish(screen.story, true)}
         />
       )}
       {startError && !curtain && (

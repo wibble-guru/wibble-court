@@ -301,5 +301,4 @@ export const TRUTH_BUTTONS = {
   view: '진실 보기',
   /** TRUTH-END */
   again: '내 사고 성향 결과 다시 보기',
-  restart: '처음부터 재판하기',
 };
