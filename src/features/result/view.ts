@@ -1,6 +1,6 @@
 /**
  * 결과 보기 데이터 (#117). 게임 안 계산(score + result-copy)과 결과 API 응답을 같은 모양으로 바꿔
- * 결과 화면(ResultScreen·ResultDetails)과 사이트 결과 전송이 하나만 보게 한다.
+ * 결과 화면(ResultScreen·ResultDetails)과 저장할 판정서에 같은 내용을 쓴다.
  * 화면 위 질문·내레이션·소제목·버튼 글자는 어느 쪽이든 result-copy 그대로.
  */
 import type { ResultContent } from '@wibble-guru/boilerplate';
@@ -23,9 +23,9 @@ type Copy = typeof ResultCopyModule;
 export type ResultView = {
   /** 어디서 왔는지 (확인·디버깅용) */
   source: 'api' | 'local';
-  /** 사이트로 보내는 결과 id (court-o, court-ol, court-mixed …) */
+  /** 판정 유형 id (court-o, court-ol, court-mixed …) */
   id: string;
-  /** 사이트로 보내는 결과 내용 */
+  /** 위블 형식의 판정 내용 */
   content: ResultContent;
   insufficient: boolean;
   title: string;

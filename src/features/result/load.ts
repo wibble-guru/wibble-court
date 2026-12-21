@@ -17,7 +17,7 @@ export function loadResult(): Promise<ResultChunk> {
   return request;
 }
 
-/** 판(playId)마다 한 번만 계산·요청한다 — 결과 화면, 진실 공개 뒤 결과 전송·다시 보기가 같은 결과를 쓴다 (#117) */
+/** 판(playId)마다 한 번만 계산·요청한다 — 결과 화면, 판정서 저장, 진실 공개 뒤 다시 보기가 같은 결과를 쓴다 (#117) */
 const views = new Map<string, Promise<ResultView>>();
 
 export function loadView(story: StoryState): Promise<ResultView> {

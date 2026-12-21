@@ -4,6 +4,8 @@ import { Emphasis } from '@/features/play/Typewriter';
 import { useScrollFade } from '@/lib/scroll-fade';
 import { ResultDetails } from './ResultDetails';
 import type { ResultView } from './view';
+import { ResultTools } from '@/ResultTools';
+import { verdictCard } from './verdictCard';
 import './result.css';
 
 type Copy = typeof ResultCopyModule;
@@ -73,6 +75,7 @@ export function ResultScreen({ view, actions }: Props) {
               <p className="result-one">{view.summary}</p>
             </section>
           )}
+          <ResultTools text={`12분 앞선 자백 · ${view.title}`} draw={() => verdictCard(view)} />
           {view.intro.map((paragraph, i) => (
             <p key={i} className={i === 0 ? 'result-lead' : undefined}>
               {paragraph}
