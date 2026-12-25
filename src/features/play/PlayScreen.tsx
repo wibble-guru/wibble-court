@@ -1,6 +1,7 @@
 import { isGavelCue, music, playEffect } from '@/features/audio/audio';
 import { promptTitle } from '@/data/prompt-title';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { evidenceObjectSrc } from '@/data/assets';
 import { Backdrop } from '@/components/Backdrop';
 import { SceneBackground } from '@/components/SceneBackground';
 import { INSERTS, messageView } from '@/data/evidence';
@@ -126,6 +127,7 @@ export function PlayScreen({ start, onEnd }: Props) {
   const messengerFull = message?.full ?? false;
 
   /** 에필로그는 타자 효과 없이 기록 카드라 한 번 누르면 다음 (features/epilogue) */
+  const opening = cursor.at === 'line' && cursor.sceneId === 'P00' && cursor.index === 0;
   const epilogue = cursor.at === 'line' && cursor.sceneId === 'EPILOGUE';
   /** 다음 대사로 (타자 효과가 진행 중이어도). PC 키 Enter·→ */
   const next = useCallback(() => {
@@ -139,9 +141,10 @@ export function PlayScreen({ start, onEnd }: Props) {
   const press = useCallback(() => {
     if (!lineKey) return;
     // 메신저가 화면을 차지한 대사와 에필로그 카드는 타자 효과가 없어 한 번에 다음
-    if (!epilogue && !messengerFull && revealed !== lineKey) return setRevealed(lineKey);
+    if (!opening && !epilogue && !messengerFull && revealed !== lineKey)
+      return setRevealed(lineKey);
     next();
-  }, [lineKey, revealed, epilogue, messengerFull, next]);
+  }, [lineKey, revealed, opening, epilogue, messengerFull, next]);
 
   /** ← : 이전 대사를 타자 효과 없이 */
   const back = useCallback(() => {
@@ -269,7 +272,10 @@ export function PlayScreen({ start, onEnd }: Props) {
 
       {/* 메신저가 무대를 차지하는 동안 뒤 장면을 흐리게 (계획서 78) */}
       {messengerFull && <div className="messenger-veil" aria-hidden="true" />}
-      <div className="play-stage" data-mode={line ? 'line' : thought ? 'thought' : 'prompt'}>
+      <div
+        className="play-stage"
+        data-mode={opening ? 'brief' : line ? 'line' : thought ? 'thought' : 'prompt'}
+      >
         {insert?.kind === 'message' && message && (
           <Messenger
             key={cursor.at === 'line' ? cursor.sceneId : ''}
@@ -280,7 +286,44 @@ export function PlayScreen({ start, onEnd }: Props) {
             buttonRef={panelRef}
           />
         )}
-        {line && !epilogue && !messengerFull && (
+        {line && opening && (
+          <article className="brief-wrap" aria-labelledby="brief-title">
+            <SceneBackground id="E-02_statements" />
+            <div className="case-brief">
+              <img src={evidenceObjectSrc('paper')} alt="" draggable={false} />
+              <div className="brief-copy">
+                <h1 id="brief-title">사건 개요</h1>
+                <dl>
+                  <dt>죄명</dt>
+                  <dd>살인 공모</dd>
+                  <dt>피고인</dt>
+                  <dd>오지안</dd>
+                  <dt>피해자</dt>
+                  <dd>민태성 (방송국 PD)</dd>
+                </dl>
+                <p>11월 14일 밤, 두 사람은 방송 내용을 두고 말다툼을 벌였다.</p>
+                <div className="brief-entry">
+                  <time>22:08</time>
+                  <div>
+                    {line.text}
+                    <q>제가 민태성을 죽였습니다.</q>
+                  </div>
+                </div>
+                <div className="brief-entry">
+                  <time>22:20</time>
+                  <div>방송국 17층에서 민태성이 숨진 채 발견됐다.</div>
+                </div>
+              </div>
+            </div>
+            <button className="brief-next" type="button" ref={panelRef} onClick={press}>
+              심리 시작
+              <svg viewBox="0 0 32 12" aria-hidden="true">
+                <path d="M0 9H30L22 2" />
+              </svg>
+            </button>
+          </article>
+        )}
+        {line && !opening && !epilogue && !messengerFull && (
           <DialogueBox
             speaker={line.speaker}
             pose={sceneId ? poseAt(sceneId, lineIndex) : 0}
@@ -358,12 +401,14 @@ export function PlayScreen({ start, onEnd }: Props) {
               returnFocusRef={lineKey ? panelRef : undefined}
             />
           )}
-          <Notebook
-            story={play.story}
-            open={notebookOpen}
-            onOpenChange={setNotebookOpen}
-            title={sceneId ? sceneTitle(sceneId) : null}
-          />
+          {!opening && (
+            <Notebook
+              story={play.story}
+              open={notebookOpen}
+              onOpenChange={setNotebookOpen}
+              title={sceneId ? sceneTitle(sceneId) : null}
+            />
+          )}
         </>
       )}
     </main>

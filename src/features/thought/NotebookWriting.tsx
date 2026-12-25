@@ -118,12 +118,19 @@ export function NotebookWriting({ lines, onDone, inkId = '', onInk }: Props) {
   useEffect(() => {
     const paper = paperRef.current;
     if (!paper) return;
-    const read = () => setSize(paper.getBoundingClientRect().width);
-    read();
-    const observer = new ResizeObserver(read);
+    // 등장 중인 종이의 transform을 제외하고, 관찰 콜백에서 레이아웃을 다시 바꾸지 않는다.
+    let frame = 0;
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setSize(entry.contentRect.width));
+    });
     observer.observe(paper);
     buttonRef.current?.focus({ preventScroll: true });
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, []);
 
   const height = size * 1.5;

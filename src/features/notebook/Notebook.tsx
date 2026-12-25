@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { TAB_LABELS, TAB_ORDER, type NotebookTab } from '@/data/notebook';
+import { timeline } from '@/data/timeline';
 import { buildNotebook } from '@/engine/notebook';
 import type { StoryState } from '@/engine/types';
 import { Emphasis } from '@/features/play/Typewriter';
@@ -124,6 +125,17 @@ export function Notebook({ story, open, onOpenChange, title }: Props) {
                 aria-labelledby={`notebook-tab-${tab}`}
                 tabIndex={0}
               >
+                {tab === 'facts' && story.visited.includes('P00') && (
+                  <section className="case-times">
+                    <h3>11월 14일 · 사건 시간표</h3>
+                    {timeline(story.visited).map(([, time, event]) => (
+                      <p key={time}>
+                        <time>{time}</time>
+                        <span>{event}</span>
+                      </p>
+                    ))}
+                  </section>
+                )}
                 <ol>
                   {book[tab].map((item, i) => (
                     <li key={i} className="notebook-item">

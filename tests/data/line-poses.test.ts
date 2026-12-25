@@ -41,7 +41,7 @@ describe('줄별 포즈', () => {
   });
 
   it('장면에서 쓰는 포즈 그림 주소를 중복 없이 모은다', () => {
-    // P00: 서기 1, 재판장 1·4, 검사 7·3, 변호인 3·5
+    // P00: 서기 1, 재판장 1, 검사 7·3, 변호인 3
     expect(
       poseSrcsIn('P00')
         .map((s) => s.split('/').pop())
@@ -49,9 +49,7 @@ describe('줄별 포즈', () => {
     ).toEqual([
       'clerk-1.webp',
       'defense-3.webp',
-      'defense-5.webp',
       'judge-1.webp',
-      'judge-4.webp',
       'prosecutor-3.webp',
       'prosecutor-7.webp',
     ]);

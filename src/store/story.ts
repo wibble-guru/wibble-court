@@ -26,9 +26,14 @@ export const useStory = create<StoryStore>()(
     }),
     {
       name: 'wibble-court:story',
-      // 2: 저장 위치를 대사 번호에서 커서(대사/질문)로 바꿈. 이전 형식은 버리고 처음부터
-      version: 2,
-      migrate: () => ({ save: null }),
+      // 대사 번호가 달라진 판은 현재 장면만 다시 읽고, 앞선 판단과 질문 위치는 유지한다.
+      version: 3,
+      migrate: (state, version) => {
+        const save = (state as { save?: StorySave } | null)?.save;
+        if (version !== 2 || !save?.cursor) return { save: null };
+        if (save.cursor.at !== 'line') return { save };
+        return { save: { ...save, cursor: { ...save.cursor, index: 0 } } };
+      },
       storage: createJSONStorage(() => safeStorage),
       partialize: (s) => ({ save: s.save }),
     },

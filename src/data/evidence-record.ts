@@ -35,14 +35,14 @@ export const RECORDS: Record<EvidenceId, { kind: keyof typeof RECORD_KIND; refs:
     kind: 'statement',
     refs: [
       ['B20', 2],
-      ['B20', 6],
-      ['B21-A', 1],
-      ['B21-A', 3],
-      ['B21-A', 5],
+      ['B20', 5],
+      ['B21-A', 0],
+      ['B21-A', 2],
+      ['B21-A', 4],
       ['B21-B', 2],
-      ['B21-B', 5],
-      ['B21-C', 4],
-      ['F61-C', 3],
+      ['B21-B', 3],
+      ['B21-C', 3],
+      ['F61-C', 2],
     ],
   },
   'call-2212': {
@@ -59,25 +59,25 @@ export const RECORDS: Record<EvidenceId, { kind: keyof typeof RECORD_KIND; refs:
     kind: 'report',
     refs: [
       ['C31-A', 0],
+      ['C31-A', 1],
       ['C31-A', 2],
-      ['C31-A', 4],
     ],
   },
   'email-draft': {
     kind: 'document',
     refs: [
       ['C31-B', 0],
-      ['C31-B', 2],
+      ['C31-B', 1],
     ],
   },
   timeline: {
     kind: 'timeline',
     refs: [
       ['C31-C', 0],
-      ['C31-C', 2],
+      ['C31-C', 1],
       ['G70', 1],
       ['G70', 2],
-      ['G70', 6],
+      ['G70', 5],
     ],
   },
   'x-statement': {
@@ -85,9 +85,9 @@ export const RECORDS: Record<EvidenceId, { kind: keyof typeof RECORD_KIND; refs:
     refs: [
       ['D40', 4],
       ['D40', 6],
-      ['D41-A', 2],
-      ['D41-A', 4],
-      ['D41-B', 2],
+      ['D41-A', 1],
+      ['D41-A', 3],
+      ['D41-B', 1],
     ],
   },
   'anon-messages': {
@@ -103,7 +103,7 @@ export const RECORDS: Record<EvidenceId, { kind: keyof typeof RECORD_KIND; refs:
     kind: 'report',
     refs: [
       ['E51-A', 0],
-      ['E51-A', 2],
+      ['E51-A', 1],
     ],
   },
   'text-2154': {
