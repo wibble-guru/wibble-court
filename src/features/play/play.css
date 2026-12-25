@@ -647,3 +647,211 @@ button.dialogue-frame {
     transition: none;
   }
 }
+
+/* 집게 서류의 글 영역에 맞춰 문서 폭을 기준으로 활자와 여백을 함께 조절한다. */
+.play-stage[data-mode='brief'] {
+  z-index: 2;
+  width: 100%;
+  padding: 0;
+}
+.brief-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  overflow: auto;
+  background: var(--night);
+  padding: max(12px, env(safe-area-inset-top)) 0 max(12px, env(safe-area-inset-bottom));
+}
+.brief-wrap .scene-bg {
+  filter: brightness(0.42) blur(2px);
+}
+.case-brief {
+  position: relative;
+  width: min(98vw, clamp(322px, 54vh, 508px));
+  flex: none;
+  container-type: inline-size;
+}
+.case-brief::before {
+  content: '';
+  position: absolute;
+  inset: 16% 12% 10%;
+  background: var(--sheet);
+}
+.case-brief img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 647/1000;
+  filter: drop-shadow(5px 14px 12px #160c0480);
+  user-select: none;
+}
+.brief-copy {
+  position: absolute;
+  inset: 23.5% 14% 14%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: #2a2119;
+  font:
+    500 4.16cqw/1.58 'AppleMyungjo',
+    'Batang',
+    serif;
+  letter-spacing: -0.035em;
+  word-break: keep-all;
+}
+.brief-copy h1 {
+  font-size: 1.45em;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+}
+.brief-copy dl {
+  display: grid;
+  margin: 0;
+  grid-template-columns: 4.8em 1fr;
+  padding: 0.55em 0;
+  border-block: 1px solid #52391c80;
+}
+.brief-copy dd {
+  margin: 0;
+}
+.brief-copy dt {
+  width: 3.3em;
+  text-align: justify;
+  text-align-last: justify;
+  font-size: 0.94em;
+  font-weight: 700;
+}
+.brief-entry {
+  display: grid;
+  grid-template-columns: 3.5em 1fr;
+}
+.brief-entry time {
+  position: relative;
+  align-self: start;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.brief-entry time::after {
+  content: '';
+  position: absolute;
+  inset: auto auto 0.05em -0.12em;
+  width: 2.82em;
+  height: 0.24em;
+  border-top: 1.6px solid #ad392a;
+  border-radius: 50%;
+  transform: rotate(-4deg);
+}
+.brief-entry q {
+  quotes: '“' '”';
+  display: block;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.brief-next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: clamp(4px, 2vh, 20px);
+  min-height: 48px;
+  padding: 0 12px;
+  color: var(--ui-cream);
+  font:
+    600 clamp(16px, 2.25vh, 21px)/1.5 'AppleMyungjo',
+    serif;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  text-shadow: 0 2px 4px #160d07;
+  background: none;
+  border: 0;
+  position: relative;
+}
+.brief-next svg {
+  width: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+}
+.brief-next:hover svg {
+  transform: translateX(3px);
+}
+.brief-next:focus-visible {
+  outline: 1px solid var(--ui-brass-hi);
+  outline-offset: 2px;
+}
+@media (max-height: 590px) {
+  .case-brief {
+    width: min(98vw, max(310px, 54vh));
+  }
+  .brief-next {
+    margin-top: 0;
+  }
+}
+.case-times time {
+  color: #91361d;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  margin-right: 0.7em;
+}
+@media (max-height: 535px) and (min-aspect-ratio: 4/3) {
+  .brief-wrap {
+    flex-direction: row;
+    gap: 2vw;
+    padding: 0;
+  }
+  .case-brief {
+    width: min(72vw, 580px);
+    height: 100%;
+    overflow: hidden;
+  }
+  .case-brief::before {
+    inset: 0 12%;
+  }
+  .case-brief img {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-52%);
+  }
+  .brief-copy {
+    font-size: clamp(13px, min(3.7cqw, 4vh), 18px);
+    inset: auto 13%;
+    top: 50%;
+    transform: translateY(-50%);
+    gap: 0.55em;
+    line-height: 1.4;
+  }
+  .brief-copy h1 {
+    font-size: 1.25em;
+  }
+  .brief-copy dl {
+    padding: 0.3em 0;
+  }
+  .brief-next {
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    gap: 6px;
+  }
+  .brief-next svg {
+    width: 20px;
+  }
+}
+.case-times {
+  padding-bottom: 1em;
+  margin-bottom: 1em;
+  border-bottom: 1px solid #92553666;
+}
+.case-times h3 {
+  font-weight: 750;
+  margin-bottom: 0.7em;
+}
+.case-times p {
+  display: flex;
+  gap: 0.25em;
+  margin: 0.4em 0;
+  line-height: 1.5;
+  word-break: keep-all;
+}

@@ -62,11 +62,11 @@ describe('기록장', () => {
     expect(book.decisions.map((d) => d.lines[0].text)).toHaveLength(9);
   });
 
-  it("7.2 예시: Q1-B 면 나의 결정에 '신원 식별 정보는 보호하고' 선택이 기록된다", () => {
+  it("7.2 예시: Q1-B 면 나의 결정에 '신원을 가리고' 선택이 기록된다", () => {
     const book = buildNotebook(playTo(['B', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A']));
     expect(book.decisions[0].lines[0]).toEqual({
-      speaker: '녹음의 심리 방식',
-      text: '신원 식별 정보는 보호하고 나머지를 심리한다.',
+      speaker: '녹음을 어디까지 공개할까요?',
+      text: '신원을 가리고 나머지를 듣는다.',
     });
   });
 
